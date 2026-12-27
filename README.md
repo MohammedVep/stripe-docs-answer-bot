@@ -32,6 +32,47 @@ The first run downloads the embedding model (about 80 MB). `chroma_db/` is not i
 
 `ask.py` searches `current` pages by default. Use `--status older` or `--status all` to change that, and `--top` to change the number of results from 5.
 
+## The chatbot
+
+`chat.py` answers developer questions from this library, using `qwen4:35b-a3b-dflash2-nvfp4` in Ollama on your own machine.
+
+```sh
+ollama pull qwen4:35b-a3b-dflash2-nvfp4    # 36.7 GB, needs Ollama 0.40.22 or later
+python chat.py                             # start chatting
+python chat.py "how do I refund part of a payment in Go?"
+python chat.py --verbose                   # also show how each source was judged
+```
+
+What happens to each question:
+
+1. **Is it about building with Stripe?** If not, the bot says it cannot help and points to general chatbots.
+2. **Which pages solve it?** The bot finds up to 7 `current` pages and reviews each one, including its code. Being current is not enough: if no page solves the problem, the bot says so and does not guess. `older` pages are never used.
+3. **Answer one slice.** Each slice is written from one page and cites it. Typing `continue` gives the next slice, from the next page that helps.
+4. **Check the draft.** Plain code rejects legacy Charges calls, API names that are not on the cited page, repeats and broken Python. The model then checks that the code does what was asked. After two failed drafts the page is skipped.
+
+Code is written in the language the developer asks for, and Python otherwise. `sdks.py` holds the official call style for Node.js, Go, Ruby, PHP, Java and C#. The bot remembers the language until the developer names another.
+
+`python check_bot.py` tests all of this against the real model. Name groups to run only those, for example `python check_bot.py rules links`, which needs no model.
+
+### Traces in Langfuse (optional)
+
+With Langfuse keys in `.env`, the bot prints a trace link after every reply. A trace shows the pages searched, each model call with its prompt, tokens and time, and any rejected drafts. Without keys, tracing is off and the bot works the same.
+
+```sh
+LANGFUSE_BASE_URL=http://localhost:3000
+LANGFUSE_PUBLIC_KEY=pk-lf-...
+LANGFUSE_SECRET_KEY=sk-lf-...
+```
+
+`.env` is not in git. Traces hold full questions and answers, so keep the address on a Langfuse you control.
+
+Limits to know about:
+
+- "Current" means current in `data/stripe_docs_slice.md`, pulled in December 2026. The bot does not read the live docs. When a page is retired, change its status there and run `load.py`. The bot refuses to start if the two disagree.
+- Four manifest paths no longer open on docs.stripe.com. The bot keeps their `source_page` labels and links to the new addresses, listed in `MOVED` in `bot.py`.
+- The design note planned `llama3.1:8b` with the top 5 chunks in one prompt. This bot uses the Qwen model and writes each answer from one page instead.
+- The model can still be wrong. Test generated code before using it.
+
 ## Key instructions given to Claude Code
 
 Quoted from the prompt, with its original wording:

@@ -1,3 +1,6 @@
 chromadb==1.5.9
 # tokenizers 1.0 removed a method that chromadb 1.5.9 calls
 tokenizers==0.23.3
+# optional tracing, see tracing.py
+langfuse==5.3.0
+python-dotenv==1.2.5
