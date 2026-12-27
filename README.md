@@ -125,6 +125,23 @@ We reproduced this with the filter off. The bot itself already filtered on `curr
 5. The repo owner decides what is current, in the manifest in `data/stripe_docs_slice.md`.
 6. Every answer's source, status and match score are logged in Langfuse, so they can be checked before the answer is trusted.
 
+**Who does what when a wrong page wins.**
+
+- **Finds the cause: the repo owner, with Claude Code.** Opens the Langfuse trace first and reads `source_page`, `source_status` and the `search-docs` results. Then compares them with an unfiltered search, using the command below.
+- **Signs off the fix: a reviewer other than the person who made it.** Before launch, runs `python check.py` and `python check_bot.py`, asks the reported question again, and confirms that the new trace shows `source_status: current` and the right page. The bug stays open until they do.
+
+`ask.py` can't turn the filter off, so the owner queries ChromaDB directly. This is for diagnosis only, and its output is never shown to developers:
+
+```sh
+python - "how do I refund part of a payment in python?" <<'EOF'
+import sys
+from library import open_collection
+found = open_collection().query(query_texts=[sys.argv[1]], n_results=5)
+for meta, distance in zip(found["metadatas"][0], found["distances"][0]):
+    print(f"{distance:.3f} [{meta['status']}] {meta['source_page']}")
+EOF
+```
+
 A question such as "process customer refund request" is answered from the current `refunds` page. Refunding by an old charge ID has no current page, so it gets the message in rule 4. `python check_bot.py current scope tickets` tests these rules.
 
 The recorded evidence was made before this change, so its no-answer message has the earlier wording and its traces have no score.
