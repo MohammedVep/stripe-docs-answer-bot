@@ -256,6 +256,7 @@ class Chat:
         self.collection = open_collection()
         self.session = str(uuid.uuid4())  # groups one conversation's traces
         self.trace_url = None  # Langfuse link for the last reply, if tracing is on
+        self.source = None     # page cited by the last reply, None if it cited nothing
         self.language = DEFAULT_LANGUAGE
         self.question = ""
         self.pages = []    # accepted pages not used yet, best first: (page, topic)
@@ -272,9 +273,13 @@ class Chat:
 
     def reply(self, message):
         with step("stripe-docs-bot", session=self.session, input=message) as trace:
-            self.trace_url = trace_url()
+            self.trace_url, self.source = trace_url(), None
             answer = self._reply(message.strip())
-            trace.update(output=answer)
+            trace.update(output=answer, metadata={
+                "source_page": self.source or "none",
+                "source_status": "current" if self.source else "none",
+                "source_url": page_url(self.source) if self.source else "none",
+            })
             return answer
 
     def _reply(self, message):
@@ -363,6 +368,7 @@ class Chat:
             return None
         page, text = self.slices.pop(0)
         self.shown.append(text)
+        self.source = page
         reply = f"{text}\n\nSource: {page} (status: current)\n{page_url(page)}"
         if self.slices or self.pages:
             reply += f"\n\n{CONTINUE}"

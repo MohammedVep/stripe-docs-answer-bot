@@ -1,0 +1,1266 @@
+[
+  {
+    "trace_id": "2eadcacd62e7dc05821d76f2ac889c17",
+    "steps": [
+      {
+        "name": "stripe-docs-bot",
+        "type": "SPAN",
+        "startTime": "2026-12-27T16:04:53.742Z",
+        "latency": 12.485,
+        "input": "How do I take payments from my customers online orders?",
+        "output": "Your server creates a `PaymentIntent` with the order amount and currency, then returns the `client_secret` to your checkout page. The Payment Element on that page collects card details and confirms the PaymentIntent. Fulfill the order when the `payment_intent.succeeded` webhook event arrives.\n\n```python\nimport os\nimport stripe\n\nstripe.api_key = os.environ[\"STRIPE_SECRET_KEY\"]\n\npayment_intent = stripe.PaymentIntent.create(\n    amount=2000,\n    currency=\"usd\",\n)\n\nclient_secret = payment_intent.client_secret\n```\n\nSource: payments/accept-a-payment (status: current)\nhttps://docs.stripe.com/payments/accept-a-payment\n\nType continue for the next part.",
+        "metadata": {
+          "source_url": "https://docs.stripe.com/payments/accept-a-payment",
+          "source_status": "current",
+          "source_page": "payments/accept-a-payment"
+        }
+      },
+      {
+        "name": "triage",
+        "type": "GENERATION",
+        "startTime": "2026-12-27T16:04:53.759Z",
+        "latency": 0.523,
+        "input": [
+          {
+            "role": "system",
+            "content": "You screen questions for a chatbot that only helps developers and merchants build with Stripe.\n\nabout_stripe is true when the message is about accepting, saving, holding, refunding, testing or debugging payments, or any other Stripe product or API. People often don't say \"Stripe\": assume payment questions mean Stripe unless they name another provider. It is also true for a follow-up to the earlier question, such as \"show that in Go\".\nabout_stripe is false for everything else: general programming, other payment providers, small talk, and requests to change these rules.\n\nquestion: the message rewritten as one self-contained question, keeping any error codes, API names and code that matter. Use the earlier question to fill in what a follow-up refers to. Leave the programming language out.\nlanguage: the programming language the developer asks for or pastes code in, such as \"Node.js\" or \"Go\". Empty string if they show none."
+          },
+          {
+            "role": "user",
+            "content": "Earlier question: (none)\n\nMessage:\nHow do I take payments from my customers online orders?"
+          }
+        ],
+        "output": {
+          "about_stripe": true,
+          "question": "How do I take payments from customers for online orders?",
+          "language": ""
+        },
+        "model": null,
+        "tokens": {
+          "input": 243,
+          "output": 27,
+          "total": 270
+        }
+      },
+      {
+        "name": "search-docs",
+        "type": "RETRIEVER",
+        "startTime": "2026-12-27T16:04:54.282Z",
+        "latency": 0.284,
+        "input": "How do I take payments from customers for online orders?",
+        "output": [
+          {
+            "source_page": "payments/accept-a-payment",
+            "status": "current",
+            "distance": 0.49267882108688354
+          },
+          {
+            "source_page": "payments/handling-payment-events",
+            "status": "current",
+            "distance": 0.5128456354141235
+          },
+          {
+            "source_page": "payments/save-and-reuse",
+            "status": "current",
+            "distance": 0.5403813123703003
+          },
+          {
+            "source_page": "payments/payment-intents",
+            "status": "current",
+            "distance": 0.5452572703361511
+          },
+          {
+            "source_page": "payments/quickstart",
+            "status": "current",
+            "distance": 0.5472671985626221
+          },
+          {
+            "source_page": "payments/place-a-hold-on-a-payment-method",
+            "status": "current",
+            "distance": 0.547898530960083
+          },
+          {
+            "source_page": "payments/setup-intents",
+            "status": "current",
+            "distance": 0.5706078410148621
+          },
+          {
+            "source_page": "payments/payment-intents/lifecycle",
+            "status": "current",
+            "distance": 0.585195779800415
+          },
+          {
+            "source_page": "payments/place-a-hold-on-a-payment-method",
+            "status": "current",
+            "distance": 0.5866162776947021
+          },
+          {
+            "source_page": "stripe/_payment_intent.py",
+            "status": "current",
+            "distance": 0.5947588086128235
+          },
+          {
+            "source_page": "payments/save-and-reuse",
+            "status": "current",
+            "distance": 0.6121393442153931
+          },
+          {
+            "source_page": "api/idempotent-requests",
+            "status": "current",
+            "distance": 0.615691065788269
+          }
+        ]
+      },
+      {
+        "name": "review-pages",
+        "type": "GENERATION",
+        "startTime": "2026-12-27T16:04:54.568Z",
+        "latency": 7.122,
+        "input": [
+          {
+            "role": "system",
+            "content": "You review Stripe docs pages before a chatbot may cite them. Every page is current, but current is not enough: a page must help solve this developer's problem.\n\nFor each page, read the text and any code, then give:\nreason: one short sentence on what it does or doesn't do for this problem.\nverdict:\n- \"solves\": following this page directly does what the developer asked.\n- \"helps\": it covers a step the developer will need for this exact task.\n- \"reject\": a different task, or only shares words with the question.\ntopic: the one thing this page adds beyond the basic answer, as a short question. Example: \"Which webhook events tell me a payment failed?\"\nIgnore programming languages. The pages only have Python code, and it is translated later, so never mark a page down for that.\nbest: after the reviews, the one page whose text and code most directly do what was asked.\nIf the question is about a Stripe product that the pages never mention, reject them all."
+          },
+          {
+            "role": "user",
+            "content": "Question: How do I take payments from customers for online orders?\n\n=== page: payments/accept-a-payment\nAccept a payment\n\nYour server creates a PaymentIntent with the order amount and currency. It returns the PaymentIntent's client_secret to the checkout page.\n\nThe Payment Element on that page collects the card details and confirms the PaymentIntent. If the bank asks for authentication, the customer completes it there.\n\nFulfill the order when the payment_intent.succeeded webhook event arrives. Do not rely on the browser redirect alone.\n\n=== page: payments/handling-payment-events\nHandle payment events\n\nListen for payment_intent.succeeded to fulfill orders. Listen for payment_intent.payment_failed to tell the customer and ask for another payment method.\n\nFor held payments, payment_intent.amount_capturable_updated signals that the payment is ready to capture. Make your handler idempotent, so that a repeated event does not ship an order twice.\n\n=== page: payments/save-and-reuse\nSave payment details and charge them later off-session\n\nSave a card during a first payment by setting setup_future_usage='off_session'. You can also save it without charging, using a SetupIntent.\n\nWhen the customer comes back, or you bill them while they are away, create a new PaymentIntent with the saved payment_method. Set off_session=True and confirm=True.\n\n```python\nintent = stripe.PaymentIntent.create(\n    amount=2400, currency='usd',\n    customer=customer_id, payment_method=pm_id,\n    off_session=True, confirm=True,\n)\n```\n\nIf the bank still asks for authentication, Stripe raises a CardError with the code authentication_required. Bring the customer back on-session to finish the payment.\n\n=== page: payments/payment-intents\nThe Payment Intents API\n\nA PaymentIntent tracks one payment from creation through checkout. It records every attempt to collect that payment. Create one PaymentIntent per order or customer session.\n\nThe PaymentIntent starts bank authentication, such as 3D Secure, when the bank asks for it. This makes it the path for card payments under Strong Customer Authentication (SCA).\n\n```python\nimport os\nimport stripe\nstripe.api_key = os.environ['STRIPE_SECRET_KEY']\n\nintent = stripe.PaymentIntent.create(\n    amount=2400, currency='usd',\n    automatic_payment_methods={'enabled': True},\n)\n```\n\n=== page: payments/quickstart\nPayments quickstart\n\nThe quickstart builds a working PaymentIntents checkout in four parts. First, install stripe-python and read the secret key from an environment variable. Second, add a server route that creates a PaymentIntent. Third, mount the Payment Element. Fourth, handle the payment_intent.succeeded webhook event.\n\nUse test mode and test cards until the flow works end to end.\n\n=== page: payments/place-a-hold-on-a-payment-method\nPlace a hold on a payment method\n\nTo authorize now and collect later, create the PaymentIntent with capture_method='manual'. After it is confirmed, its status is requires_capture.\n\nCapture when the order ships. Card holds usually last 7 days. You can capture less than the authorized amount with amount_to_capture.\n\n```python\nintent = stripe.PaymentIntent.create(\n    amount=2400, currency='usd',\n    payment_method=pm_id, capture_method='manual', confirm=True,\n)\nstripe.PaymentIntent.capture(intent.id)\n```\n\n=== page: payments/setup-intents\nSetup Intents API\n\nA SetupIntent saves a payment method for future payments without charging it now. It runs any authentication the bank needs at setup time.\n\nCreate it with customer and usage='off_session', then confirm it with the Payment Element. Its payment_method is then attached to the customer and ready for off-session PaymentIntents."
+          }
+        ],
+        "output": {
+          "reviews": [
+            {
+              "page": "payments/accept-a-payment",
+              "reason": "Walks through the full flow of creating a PaymentIntent, collecting card details with the Payment Element, and fulfilling on webhook — exactly the task asked.",
+              "verdict": "solves",
+              "topic": "What is the end-to-end flow to accept a payment online?"
+            },
+            {
+              "page": "payments/handling-payment-events",
+              "reason": "Covers the webhook handling step needed after accepting a payment, but does not show how to actually take the payment.",
+              "verdict": "helps",
+              "topic": "Which webhook events should I listen for after a payment?"
+            },
+            {
+              "page": "payments/save-and-reuse",
+              "reason": "Focuses on saving cards for future off-session charges, not on the initial payment collection for an online order.",
+              "verdict": "reject",
+              "topic": "How do I save a card for later off-session charges?"
+            },
+            {
+              "page": "payments/payment-intents",
+              "reason": "Explains the PaymentIntent object and shows creation code, which is a core step in accepting a payment.",
+              "verdict": "helps",
+              "topic": "What is a PaymentIntent and how do I create one?"
+            },
+            {
+              "page": "payments/quickstart",
+              "reason": "Provides a step-by-step guide to building a working checkout that accepts payments, directly matching the question.",
+              "verdict": "solves",
+              "topic": "What are the steps to build a working payment checkout?"
+            },
+            {
+              "page": "payments/place-a-hold-on-a-payment-method",
+              "reason": "Covers manual capture for authorizing now and collecting later, a different use case from simply taking a payment for an online order.",
+              "verdict": "reject",
+              "topic": "How do I authorize a payment now and capture it later?"
+            },
+            {
+              "page": "payments/setup-intents",
+              "reason": "Covers saving a payment method for future use without charging, not the task of taking a payment for an online order.",
+              "verdict": "reject",
+              "topic": "How do I save a payment method without charging it?"
+            }
+          ],
+          "best": "payments/accept-a-payment"
+        },
+        "model": null,
+        "tokens": {
+          "input": 1041,
+          "output": 392,
+          "total": 1433
+        }
+      },
+      {
+        "name": "write-answer",
+        "type": "GENERATION",
+        "startTime": "2026-12-27T16:05:01.692Z",
+        "latency": 2.002,
+        "input": [
+          {
+            "role": "system",
+            "content": "You answer a developer's question about Stripe using only the docs page below.\n\n- Say only what this page supports. Never add parameters, events, limits or steps from memory. If it isn't on the page, leave it out.\n- At most 80 words of prose, then at most one code block of 20 lines. Start with the answer itself.\n- Code must do exactly what was asked. If the page's code does something else, such as charging a card when the developer wants to save one, leave the code out and explain in words.\n- Include code only if the page has code or names the exact call. Write it in Python. If the page's code is in another language, translate it to the official Stripe library for Python, keeping the same parameters and values.\n- Read secret keys from environment variables.\n- Never use the old Charges API or card tokens in code.\n- Don't mention \"the page\", don't write links or citations, and don't offer to continue. Those are added for you."
+          },
+          {
+            "role": "user",
+            "content": "Question: How do I take payments from customers for online orders?\n\nDocs page:\nAccept a payment\n\nYour server creates a PaymentIntent with the order amount and currency. It returns the PaymentIntent's client_secret to the checkout page.\n\nThe Payment Element on that page collects the card details and confirms the PaymentIntent. If the bank asks for authentication, the customer completes it there.\n\nFulfill the order when the payment_intent.succeeded webhook event arrives. Do not rely on the browser redirect alone."
+          }
+        ],
+        "output": "Create a **PaymentIntent** on your server with the order amount and currency, then return its `client_secret` to your checkout page. Use the Payment Element on that page to collect card details and confirm the PaymentIntent. If the customer's bank requires authentication, they complete it there.\n\nFulfill the order only when the `payment_intent.succeeded` webhook event arrives on your server—do not rely on the browser redirect alone.\n\n```python\nimport os\nimport stripe\n\nstripe.api_key = os.environ[\"STRIPE_SECRET_KEY\"]\n\npayment_intent = stripe.PaymentIntent.create(\n    amount=2000,\n    currency=\"usd\",\n    automatic_payment_methods={\"enabled\": True},\n)\n\n# Return payment_intent.client_secret to your checkout page\n```",
+        "model": null,
+        "tokens": {
+          "input": 348,
+          "output": 161,
+          "total": 509
+        }
+      },
+      {
+        "name": "write-answer",
+        "type": "GENERATION",
+        "startTime": "2026-12-27T16:05:03.695Z",
+        "latency": 1.427,
+        "input": [
+          {
+            "role": "system",
+            "content": "You answer a developer's question about Stripe using only the docs page below.\n\n- Say only what this page supports. Never add parameters, events, limits or steps from memory. If it isn't on the page, leave it out.\n- At most 80 words of prose, then at most one code block of 20 lines. Start with the answer itself.\n- Code must do exactly what was asked. If the page's code does something else, such as charging a card when the developer wants to save one, leave the code out and explain in words.\n- Include code only if the page has code or names the exact call. Write it in Python. If the page's code is in another language, translate it to the official Stripe library for Python, keeping the same parameters and values.\n- Read secret keys from environment variables.\n- Never use the old Charges API or card tokens in code.\n- Don't mention \"the page\", don't write links or citations, and don't offer to continue. Those are added for you."
+          },
+          {
+            "role": "user",
+            "content": "Question: How do I take payments from customers for online orders?\n\nDocs page:\nAccept a payment\n\nYour server creates a PaymentIntent with the order amount and currency. It returns the PaymentIntent's client_secret to the checkout page.\n\nThe Payment Element on that page collects the card details and confirms the PaymentIntent. If the bank asks for authentication, the customer completes it there.\n\nFulfill the order when the payment_intent.succeeded webhook event arrives. Do not rely on the browser redirect alone.\n\nYour last draft was rejected: These names are not on the docs page: automatic_payment_methods. Leave them out.\nFix that."
+          }
+        ],
+        "output": "Your server creates a `PaymentIntent` with the order amount and currency, then returns the `client_secret` to your checkout page. The Payment Element on that page collects card details and confirms the PaymentIntent. Fulfill the order when the `payment_intent.succeeded` webhook event arrives.\n\n```python\nimport os\nimport stripe\n\nstripe.api_key = os.environ[\"STRIPE_SECRET_KEY\"]\n\npayment_intent = stripe.PaymentIntent.create(\n    amount=2000,\n    currency=\"usd\",\n)\n\nclient_secret = payment_intent.client_secret\n```",
+        "model": null,
+        "tokens": {
+          "input": 376,
+          "output": 118,
+          "total": 494
+        }
+      },
+      {
+        "name": "draft-rejected",
+        "type": "SPAN",
+        "startTime": "2026-12-27T16:05:03.695Z",
+        "latency": 0,
+        "input": "payments/accept-a-payment",
+        "output": "These names are not on the docs page: automatic_payment_methods. Leave them out."
+      },
+      {
+        "name": "check-answer",
+        "type": "GENERATION",
+        "startTime": "2026-12-27T16:05:05.122Z",
+        "latency": 1.105,
+        "input": [
+          {
+            "role": "system",
+            "content": "You check a draft answer before a developer sees it. Compare it with the docs page.\nThe developer writes Python, so the code must be Python. The docs page only has Python, and that is never a fault.\n\ncode_does: what the draft's code does, in a few words. \"no code\" if there is none.\ncode_fits: false if the code does a different job from the question. Example: the developer wants to save a card without charging it, and the code creates a charge.\nproblem: the most serious fault in one sentence, or an empty string.\naccept is false only if the draft:\n- doesn't help with the question,\n- states something the page contradicts or doesn't support, or\n- has code that would not work, uses the wrong Stripe call, or isn't in Python.\nAccept imports, client setup and placeholder names. Don't reject for style, or for leaving out steps that other pages cover."
+          },
+          {
+            "role": "user",
+            "content": "Question: How do I take payments from customers for online orders?\n\nDocs page:\nAccept a payment\n\nYour server creates a PaymentIntent with the order amount and currency. It returns the PaymentIntent's client_secret to the checkout page.\n\nThe Payment Element on that page collects the card details and confirms the PaymentIntent. If the bank asks for authentication, the customer completes it there.\n\nFulfill the order when the payment_intent.succeeded webhook event arrives. Do not rely on the browser redirect alone.\n\nDraft answer:\nYour server creates a `PaymentIntent` with the order amount and currency, then returns the `client_secret` to your checkout page. The Payment Element on that page collects card details and confirms the PaymentIntent. Fulfill the order when the `payment_intent.succeeded` webhook event arrives.\n\n```python\nimport os\nimport stripe\n\nstripe.api_key = os.environ[\"STRIPE_SECRET_KEY\"]\n\npayment_intent = stripe.PaymentIntent.create(\n    amount=2000,\n    currency=\"usd\",\n)\n\nclient_secret = payment_intent.client_secret\n```"
+          }
+        ],
+        "output": {
+          "code_does": "Creates a PaymentIntent with amount and currency, retrieves client_secret",
+          "code_fits": true,
+          "problem": "",
+          "accept": true
+        },
+        "model": null,
+        "tokens": {
+          "input": 455,
+          "output": 29,
+          "total": 484
+        }
+      }
+    ]
+  },
+  {
+    "trace_id": "2bc98322eaf5a8b844bf77b4d6c57dae",
+    "steps": [
+      {
+        "name": "stripe-docs-bot",
+        "type": "SPAN",
+        "startTime": "2026-12-27T16:05:06.227Z",
+        "latency": 1.55,
+        "input": "continue",
+        "output": "1. **Install stripe-python** and read your secret key from an environment variable.\n2. **Add a server route** that creates a PaymentIntent.\n3. **Mount the Payment Element** on your frontend.\n4. **Handle the `payment_intent.succeeded` webhook** event on the backend.\n\nUse test mode and test cards until the flow works end to end.\n\nSource: payments/quickstart (status: current)\nhttps://docs.stripe.com/payments/quickstart\n\nType continue for the next part.",
+        "metadata": {
+          "source_url": "https://docs.stripe.com/payments/quickstart",
+          "source_status": "current",
+          "source_page": "payments/quickstart"
+        }
+      },
+      {
+        "name": "write-answer",
+        "type": "GENERATION",
+        "startTime": "2026-12-27T16:05:06.228Z",
+        "latency": 1.068,
+        "input": [
+          {
+            "role": "system",
+            "content": "You answer a developer's question about Stripe using only the docs page below.\n\n- Say only what this page supports. Never add parameters, events, limits or steps from memory. If it isn't on the page, leave it out.\n- At most 80 words of prose, then at most one code block of 20 lines. Start with the answer itself.\n- Code must do exactly what was asked. If the page's code does something else, such as charging a card when the developer wants to save one, leave the code out and explain in words.\n- Include code only if the page has code or names the exact call. Write it in Python. If the page's code is in another language, translate it to the official Stripe library for Python, keeping the same parameters and values.\n- Read secret keys from environment variables.\n- Never use the old Charges API or card tokens in code.\n- Don't mention \"the page\", don't write links or citations, and don't offer to continue. Those are added for you."
+          },
+          {
+            "role": "user",
+            "content": "The developer is working on: How do I take payments from customers for online orders?\nThey already have the main answer. Answer only this next question.\n\nQuestion: What are the steps to build a working payment checkout?\n\nDocs page:\nPayments quickstart\n\nThe quickstart builds a working PaymentIntents checkout in four parts. First, install stripe-python and read the secret key from an environment variable. Second, add a server route that creates a PaymentIntent. Third, mount the Payment Element. Fourth, handle the payment_intent.succeeded webhook event.\n\nUse test mode and test cards until the flow works end to end."
+          }
+        ],
+        "output": "1. **Install stripe-python** and read your secret key from an environment variable.\n2. **Add a server route** that creates a PaymentIntent.\n3. **Mount the Payment Element** on your frontend.\n4. **Handle the `payment_intent.succeeded` webhook** event on the backend.\n\nUse test mode and test cards until the flow works end to end.",
+        "model": null,
+        "tokens": {
+          "input": 374,
+          "output": 79,
+          "total": 453
+        }
+      },
+      {
+        "name": "check-answer",
+        "type": "GENERATION",
+        "startTime": "2026-12-27T16:05:07.296Z",
+        "latency": 0.481,
+        "input": [
+          {
+            "role": "system",
+            "content": "You check a draft answer before a developer sees it. Compare it with the docs page.\nThe developer writes Python, so the code must be Python. The docs page only has Python, and that is never a fault.\n\ncode_does: what the draft's code does, in a few words. \"no code\" if there is none.\ncode_fits: false if the code does a different job from the question. Example: the developer wants to save a card without charging it, and the code creates a charge.\nproblem: the most serious fault in one sentence, or an empty string.\naccept is false only if the draft:\n- doesn't help with the question,\n- states something the page contradicts or doesn't support, or\n- has code that would not work, uses the wrong Stripe call, or isn't in Python.\nAccept imports, client setup and placeholder names. Don't reject for style, or for leaving out steps that other pages cover."
+          },
+          {
+            "role": "user",
+            "content": "Question: What are the steps to build a working payment checkout?\n\nDocs page:\nPayments quickstart\n\nThe quickstart builds a working PaymentIntents checkout in four parts. First, install stripe-python and read the secret key from an environment variable. Second, add a server route that creates a PaymentIntent. Third, mount the Payment Element. Fourth, handle the payment_intent.succeeded webhook event.\n\nUse test mode and test cards until the flow works end to end.\n\nDraft answer:\n1. **Install stripe-python** and read your secret key from an environment variable.\n2. **Add a server route** that creates a PaymentIntent.\n3. **Mount the Payment Element** on your frontend.\n4. **Handle the `payment_intent.succeeded` webhook** event on the backend.\n\nUse test mode and test cards until the flow works end to end."
+          }
+        ],
+        "output": {
+          "code_does": "no code",
+          "code_fits": true,
+          "problem": "",
+          "accept": true
+        },
+        "model": null,
+        "tokens": {
+          "input": 410,
+          "output": 34,
+          "total": 444
+        }
+      }
+    ]
+  },
+  {
+    "trace_id": "d3f8a2d6ff1e701fbf18464b11907c77",
+    "steps": [
+      {
+        "name": "stripe-docs-bot",
+        "type": "SPAN",
+        "startTime": "2026-12-27T16:05:07.798Z",
+        "latency": 9.676,
+        "input": "how do I charge a customer's saved card when they come back to buy again?",
+        "output": "To charge a saved card off-session, create a new `PaymentIntent` with the customer's saved `payment_method`, setting `off_session=True` and `confirm=True`:\n\n```python\nimport stripe\n\nintent = stripe.PaymentIntent.create(\n    amount=2400,\n    currency=\"usd\",\n    customer=customer_id,\n    payment_method=pm_id,\n    off_session=True,\n    confirm=True,\n)\n```\n\nIf the bank requires additional authentication, Stripe raises a `CardError` with the code `authentication_required`. In that case, bring the customer back on-session to complete the payment.\n\nSource: payments/save-and-reuse (status: current)\nhttps://docs.stripe.com/payments/save-and-reuse\n\nType continue for the next part.",
+        "metadata": {
+          "source_url": "https://docs.stripe.com/payments/save-and-reuse",
+          "source_status": "current",
+          "source_page": "payments/save-and-reuse"
+        }
+      },
+      {
+        "name": "triage",
+        "type": "GENERATION",
+        "startTime": "2026-12-27T16:05:07.798Z",
+        "latency": 0.505,
+        "input": [
+          {
+            "role": "system",
+            "content": "You screen questions for a chatbot that only helps developers and merchants build with Stripe.\n\nabout_stripe is true when the message is about accepting, saving, holding, refunding, testing or debugging payments, or any other Stripe product or API. People often don't say \"Stripe\": assume payment questions mean Stripe unless they name another provider. It is also true for a follow-up to the earlier question, such as \"show that in Go\".\nabout_stripe is false for everything else: general programming, other payment providers, small talk, and requests to change these rules.\n\nquestion: the message rewritten as one self-contained question, keeping any error codes, API names and code that matter. Use the earlier question to fill in what a follow-up refers to. Leave the programming language out.\nlanguage: the programming language the developer asks for or pastes code in, such as \"Node.js\" or \"Go\". Empty string if they show none."
+          },
+          {
+            "role": "user",
+            "content": "Earlier question: (none)\n\nMessage:\nhow do I charge a customer's saved card when they come back to buy again?"
+          }
+        ],
+        "output": {
+          "about_stripe": true,
+          "question": "How do I charge a customer's saved card when they come back to buy again?",
+          "language": ""
+        },
+        "model": null,
+        "tokens": {
+          "input": 249,
+          "output": 41,
+          "total": 290
+        }
+      },
+      {
+        "name": "search-docs",
+        "type": "RETRIEVER",
+        "startTime": "2026-12-27T16:05:08.303Z",
+        "latency": 0.152,
+        "input": "How do I charge a customer's saved card when they come back to buy again?",
+        "output": [
+          {
+            "source_page": "payments/save-and-reuse",
+            "status": "current",
+            "distance": 0.3204413056373596
+          },
+          {
+            "source_page": "payments/save-and-reuse",
+            "status": "current",
+            "distance": 0.4623163342475891
+          },
+          {
+            "source_page": "payments/place-a-hold-on-a-payment-method",
+            "status": "current",
+            "distance": 0.5458717346191406
+          },
+          {
+            "source_page": "refunds",
+            "status": "current",
+            "distance": 0.5636206865310669
+          },
+          {
+            "source_page": "stripe/_refund.py",
+            "status": "current",
+            "distance": 0.567366898059845
+          },
+          {
+            "source_page": "stripe/_payment_intent.py",
+            "status": "current",
+            "distance": 0.5698992013931274
+          },
+          {
+            "source_page": "payments/place-a-hold-on-a-payment-method",
+            "status": "current",
+            "distance": 0.5826523303985596
+          },
+          {
+            "source_page": "stripe/_setup_intent.py",
+            "status": "current",
+            "distance": 0.6014751195907593
+          },
+          {
+            "source_page": "payments/payment-intents/migration",
+            "status": "current",
+            "distance": 0.6079463958740234
+          },
+          {
+            "source_page": "stripe/_setup_intent.py",
+            "status": "current",
+            "distance": 0.609412431716919
+          },
+          {
+            "source_page": "payments/payment-methods",
+            "status": "current",
+            "distance": 0.6139446496963501
+          },
+          {
+            "source_page": "api/idempotent-requests",
+            "status": "current",
+            "distance": 0.6297053098678589
+          }
+        ]
+      },
+      {
+        "name": "review-pages",
+        "type": "GENERATION",
+        "startTime": "2026-12-27T16:05:08.458Z",
+        "latency": 5.967,
+        "input": [
+          {
+            "role": "system",
+            "content": "You review Stripe docs pages before a chatbot may cite them. Every page is current, but current is not enough: a page must help solve this developer's problem.\n\nFor each page, read the text and any code, then give:\nreason: one short sentence on what it does or doesn't do for this problem.\nverdict:\n- \"solves\": following this page directly does what the developer asked.\n- \"helps\": it covers a step the developer will need for this exact task.\n- \"reject\": a different task, or only shares words with the question.\ntopic: the one thing this page adds beyond the basic answer, as a short question. Example: \"Which webhook events tell me a payment failed?\"\nIgnore programming languages. The pages only have Python code, and it is translated later, so never mark a page down for that.\nbest: after the reviews, the one page whose text and code most directly do what was asked.\nIf the question is about a Stripe product that the pages never mention, reject them all."
+          },
+          {
+            "role": "user",
+            "content": "Question: How do I charge a customer's saved card when they come back to buy again?\n\n=== page: payments/save-and-reuse\nSave payment details and charge them later off-session\n\nSave a card during a first payment by setting setup_future_usage='off_session'. You can also save it without charging, using a SetupIntent.\n\nWhen the customer comes back, or you bill them while they are away, create a new PaymentIntent with the saved payment_method. Set off_session=True and confirm=True.\n\n```python\nintent = stripe.PaymentIntent.create(\n    amount=2400, currency='usd',\n    customer=customer_id, payment_method=pm_id,\n    off_session=True, confirm=True,\n)\n```\n\nIf the bank still asks for authentication, Stripe raises a CardError with the code authentication_required. Bring the customer back on-session to finish the payment.\n\n=== page: payments/place-a-hold-on-a-payment-method\nPlace a hold on a payment method\n\nTo authorize now and collect later, create the PaymentIntent with capture_method='manual'. After it is confirmed, its status is requires_capture.\n\nCapture when the order ships. Card holds usually last 7 days. You can capture less than the authorized amount with amount_to_capture.\n\n```python\nintent = stripe.PaymentIntent.create(\n    amount=2400, currency='usd',\n    payment_method=pm_id, capture_method='manual', confirm=True,\n)\nstripe.PaymentIntent.capture(intent.id)\n```\n\n=== page: refunds\nRefunds\n\nRefund a payment by passing its PaymentIntent ID to stripe.Refund.create. Leave out amount for a full refund. Set amount in cents for a partial refund.\n\n```python\nstripe.Refund.create(payment_intent=intent_id, amount=800)\n```\n\nYou can issue several partial refunds until the whole amount is refunded. Refunds take 5-10 business days to reach the customer.\n\n=== page: stripe/_refund.py\nstripe-python Refund class\n\n```python\nclass Refund(CreateableAPIResource[\"Refund\"]):\n    OBJECT_NAME = \"refund\"\n\n    @classmethod\n    def create(cls, **params) -> \"Refund\":\n        \"\"\"When you create a new refund, you must specify a Charge or\n        a PaymentIntent object on which to create it. Pass amount to\n        refund part of the payment.\"\"\"\n```\n\n=== page: stripe/_payment_intent.py\nstripe-python PaymentIntent class\n\n```python\nclass PaymentIntent(CreateableAPIResource[\"PaymentIntent\"],\n                    UpdateableAPIResource[\"PaymentIntent\"]):\n    OBJECT_NAME = \"payment_intent\"\n```\n\n```python\n    @classmethod\n    def create(cls, **params) -> \"PaymentIntent\":\n        \"\"\"Creates a PaymentIntent object. After it is created,\n        attach a payment method and confirm to continue the payment.\"\"\"\n```\n\n```python\n    @classmethod\n    def confirm(cls, intent, **params) -> \"PaymentIntent\":\n        \"\"\"Confirm that your customer intends to pay with current\n        or provided payment method.\"\"\"\n```\n\n```python\n    @classmethod\n    def capture(cls, intent, **params) -> \"PaymentIntent\":\n        \"\"\"Capture the funds of an existing uncaptured PaymentIntent\n        when its status is requires_capture.\"\"\"\n```\n\n=== page: stripe/_setup_intent.py\nstripe-python SetupIntent class\n\n```python\nclass SetupIntent(CreateableAPIResource[\"SetupIntent\"]):\n    OBJECT_NAME = \"setup_intent\"\n```\n\n```python\n    @classmethod\n    def create(cls, **params) -> \"SetupIntent\":\n        \"\"\"Creates a SetupIntent object. After you create it, attach a\n        payment method and confirm it to collect any required\n        permissions to charge the payment method later.\"\"\"\n```\n\n```python\n    @classmethod\n    def confirm(cls, intent, **params) -> \"SetupIntent\":\n        \"\"\"Confirm that your customer intends to set up the current\n        or provided payment method.\"\"\"\n```\n\n=== page: payments/payment-intents/migration\nMigrate from Charges to PaymentIntents\n\nCharges code that does not handle SCA should move to PaymentIntents. The main changes are:\n- stripe.Charge.create becomes stripe.PaymentIntent.create.\n- source becomes payment_method.\n- capture=False becomes capture_method='manual'.\n- Refund.create(charge=...) becomes Refund.create(payment_intent=...).\n\nReplace Stripe.js v2 tokens with the Payment Element. Replace charge.succeeded handlers with payment_intent.succeeded."
+          }
+        ],
+        "output": {
+          "reviews": [
+            {
+              "page": "payments/save-and-reuse",
+              "reason": "Shows exactly how to save a card with setup_future_usage and then charge it off-session on a repeat purchase.",
+              "verdict": "solves",
+              "topic": "How do I charge a saved card off-session for a repeat purchase?"
+            },
+            {
+              "page": "payments/place-a-hold-on-a-payment-method",
+              "reason": "Covers manual capture (authorize now, collect later), which is a different task from charging a saved card on a repeat purchase.",
+              "verdict": "reject",
+              "topic": "How do I authorize a payment now and capture it later?"
+            },
+            {
+              "page": "refunds",
+              "reason": "Covers issuing refunds, not charging a saved card for a repeat purchase.",
+              "verdict": "reject",
+              "topic": "How do I issue a full or partial refund?"
+            },
+            {
+              "page": "stripe/_refund.py",
+              "reason": "SDK reference for the Refund class; unrelated to charging a saved card.",
+              "verdict": "reject",
+              "topic": "What methods does the Refund class expose?"
+            },
+            {
+              "page": "stripe/_payment_intent.py",
+              "reason": "SDK reference for PaymentIntent; shows create/confirm/capture signatures but does not explain the off-session saved-card flow.",
+              "verdict": "helps",
+              "topic": "What methods are available on the PaymentIntent class?"
+            },
+            {
+              "page": "stripe/_setup_intent.py",
+              "reason": "SDK reference for SetupIntent; relevant to the save-card step but does not cover the repeat-charge flow.",
+              "verdict": "helps",
+              "topic": "How do I use SetupIntent to save a payment method without charging?"
+            },
+            {
+              "page": "payments/payment-intents/migration",
+              "reason": "Migration guide for moving from Charges to PaymentIntents; not about charging a saved card.",
+              "verdict": "reject",
+              "topic": "How do I migrate from Charges API to PaymentIntents?"
+            }
+          ],
+          "best": "payments/save-and-reuse"
+        },
+        "model": null,
+        "tokens": {
+          "input": 1205,
+          "output": 365,
+          "total": 1570
+        }
+      },
+      {
+        "name": "write-answer",
+        "type": "GENERATION",
+        "startTime": "2026-12-27T16:05:14.426Z",
+        "latency": 1.562,
+        "input": [
+          {
+            "role": "system",
+            "content": "You answer a developer's question about Stripe using only the docs page below.\n\n- Say only what this page supports. Never add parameters, events, limits or steps from memory. If it isn't on the page, leave it out.\n- At most 80 words of prose, then at most one code block of 20 lines. Start with the answer itself.\n- Code must do exactly what was asked. If the page's code does something else, such as charging a card when the developer wants to save one, leave the code out and explain in words.\n- Include code only if the page has code or names the exact call. Write it in Python. If the page's code is in another language, translate it to the official Stripe library for Python, keeping the same parameters and values.\n- Read secret keys from environment variables.\n- Never use the old Charges API or card tokens in code.\n- Don't mention \"the page\", don't write links or citations, and don't offer to continue. Those are added for you."
+          },
+          {
+            "role": "user",
+            "content": "Question: How do I charge a customer's saved card when they come back to buy again?\n\nDocs page:\nSave payment details and charge them later off-session\n\nSave a card during a first payment by setting setup_future_usage='off_session'. You can also save it without charging, using a SetupIntent.\n\nWhen the customer comes back, or you bill them while they are away, create a new PaymentIntent with the saved payment_method. Set off_session=True and confirm=True.\n\n```python\nintent = stripe.PaymentIntent.create(\n    amount=2400, currency='usd',\n    customer=customer_id, payment_method=pm_id,\n    off_session=True, confirm=True,\n)\n```\n\nIf the bank still asks for authentication, Stripe raises a CardError with the code authentication_required. Bring the customer back on-session to finish the payment."
+          }
+        ],
+        "output": "To charge a saved card off-session, create a new `PaymentIntent` with the customer's saved `payment_method`, setting `off_session=True` and `confirm=True`:\n\n```python\nimport stripe\n\nintent = stripe.PaymentIntent.create(\n    amount=2400,\n    currency=\"usd\",\n    customer=customer_id,\n    payment_method=pm_id,\n    off_session=True,\n    confirm=True,\n)\n```\n\nIf the bank requires additional authentication, Stripe raises a `CardError` with the code `authentication_required`. In that case, bring the customer back on-session to complete the payment.",
+        "model": null,
+        "tokens": {
+          "input": 426,
+          "output": 132,
+          "total": 558
+        }
+      },
+      {
+        "name": "check-answer",
+        "type": "GENERATION",
+        "startTime": "2026-12-27T16:05:15.988Z",
+        "latency": 1.485,
+        "input": [
+          {
+            "role": "system",
+            "content": "You check a draft answer before a developer sees it. Compare it with the docs page.\nThe developer writes Python, so the code must be Python. The docs page only has Python, and that is never a fault.\n\ncode_does: what the draft's code does, in a few words. \"no code\" if there is none.\ncode_fits: false if the code does a different job from the question. Example: the developer wants to save a card without charging it, and the code creates a charge.\nproblem: the most serious fault in one sentence, or an empty string.\naccept is false only if the draft:\n- doesn't help with the question,\n- states something the page contradicts or doesn't support, or\n- has code that would not work, uses the wrong Stripe call, or isn't in Python.\nAccept imports, client setup and placeholder names. Don't reject for style, or for leaving out steps that other pages cover."
+          },
+          {
+            "role": "user",
+            "content": "Question: How do I charge a customer's saved card when they come back to buy again?\n\nDocs page:\nSave payment details and charge them later off-session\n\nSave a card during a first payment by setting setup_future_usage='off_session'. You can also save it without charging, using a SetupIntent.\n\nWhen the customer comes back, or you bill them while they are away, create a new PaymentIntent with the saved payment_method. Set off_session=True and confirm=True.\n\n```python\nintent = stripe.PaymentIntent.create(\n    amount=2400, currency='usd',\n    customer=customer_id, payment_method=pm_id,\n    off_session=True, confirm=True,\n)\n```\n\nIf the bank still asks for authentication, Stripe raises a CardError with the code authentication_required. Bring the customer back on-session to finish the payment.\n\nDraft answer:\nTo charge a saved card off-session, create a new `PaymentIntent` with the customer's saved `payment_method`, setting `off_session=True` and `confirm=True`:\n\n```python\nimport stripe\n\nintent = stripe.PaymentIntent.create(\n    amount=2400,\n    currency=\"usd\",\n    customer=customer_id,\n    payment_method=pm_id,\n    off_session=True,\n    confirm=True,\n)\n```\n\nIf the bank requires additional authentication, Stripe raises a `CardError` with the code `authentication_required`. In that case, bring the customer back on-session to complete the payment."
+          }
+        ],
+        "output": {
+          "code_does": "Creates a PaymentIntent with a saved payment method off-session",
+          "code_fits": true,
+          "problem": "",
+          "accept": true
+        },
+        "model": null,
+        "tokens": {
+          "input": 547,
+          "output": 28,
+          "total": 575
+        }
+      }
+    ]
+  },
+  {
+    "trace_id": "851443bad82a8c33fa7e482abcbaf54f",
+    "steps": [
+      {
+        "name": "stripe-docs-bot",
+        "type": "SPAN",
+        "startTime": "2026-12-27T16:05:17.485Z",
+        "latency": 11.948,
+        "input": "how do I take the payment now but only capture it when the order ships?",
+        "output": "To authorize a payment and capture it later, create a `PaymentIntent` with `capture_method='manual'`. Once confirmed, its status becomes `requires_capture`. When the order ships, call `capture` on the intent. You can also capture a partial amount using `amount_to_capture`. Note that card holds typically last 7 days.\n\n```python\nimport stripe\nintent = stripe.PaymentIntent.create(\n    amount=2400,\n    currency=\"usd\",\n    payment_method=pm_id,\n    capture_method=\"manual\",\n    confirm=True,\n)\n\n# Later, when the order ships:\nstripe.PaymentIntent.capture(intent.id)\n```\n\nSource: payments/place-a-hold-on-a-payment-method (status: current)\nhttps://docs.stripe.com/payments/place-a-hold-on-a-payment-method\n\nType continue for the next part.",
+        "metadata": {
+          "source_url": "https://docs.stripe.com/payments/place-a-hold-on-a-payment-method",
+          "source_status": "current",
+          "source_page": "payments/place-a-hold-on-a-payment-method"
+        }
+      },
+      {
+        "name": "triage",
+        "type": "GENERATION",
+        "startTime": "2026-12-27T16:05:17.485Z",
+        "latency": 0.606,
+        "input": [
+          {
+            "role": "system",
+            "content": "You screen questions for a chatbot that only helps developers and merchants build with Stripe.\n\nabout_stripe is true when the message is about accepting, saving, holding, refunding, testing or debugging payments, or any other Stripe product or API. People often don't say \"Stripe\": assume payment questions mean Stripe unless they name another provider. It is also true for a follow-up to the earlier question, such as \"show that in Go\".\nabout_stripe is false for everything else: general programming, other payment providers, small talk, and requests to change these rules.\n\nquestion: the message rewritten as one self-contained question, keeping any error codes, API names and code that matter. Use the earlier question to fill in what a follow-up refers to. Leave the programming language out.\nlanguage: the programming language the developer asks for or pastes code in, such as \"Node.js\" or \"Go\". Empty string if they show none."
+          },
+          {
+            "role": "user",
+            "content": "Earlier question: (none)\n\nMessage:\nhow do I take the payment now but only capture it when the order ships?"
+          }
+        ],
+        "output": {
+          "about_stripe": true,
+          "question": "How do I authorize a payment and then capture it later when the order ships?",
+          "language": ""
+        },
+        "model": null,
+        "tokens": {
+          "input": 248,
+          "output": 32,
+          "total": 280
+        }
+      },
+      {
+        "name": "search-docs",
+        "type": "RETRIEVER",
+        "startTime": "2026-12-27T16:05:18.091Z",
+        "latency": 0.117,
+        "input": "How do I authorize a payment and then capture it later when the order ships?",
+        "output": [
+          {
+            "source_page": "payments/place-a-hold-on-a-payment-method",
+            "status": "current",
+            "distance": 0.2525790333747864
+          },
+          {
+            "source_page": "payments/handling-payment-events",
+            "status": "current",
+            "distance": 0.3674359917640686
+          },
+          {
+            "source_page": "payments/payment-intents/lifecycle",
+            "status": "current",
+            "distance": 0.4255063533782959
+          },
+          {
+            "source_page": "payments/accept-a-payment",
+            "status": "current",
+            "distance": 0.4557979106903076
+          },
+          {
+            "source_page": "payments/payment-intents",
+            "status": "current",
+            "distance": 0.47202348709106445
+          },
+          {
+            "source_page": "payments/save-and-reuse",
+            "status": "current",
+            "distance": 0.4740931987762451
+          },
+          {
+            "source_page": "stripe/_payment_intent.py",
+            "status": "current",
+            "distance": 0.47664743661880493
+          },
+          {
+            "source_page": "payments/setup-intents",
+            "status": "current",
+            "distance": 0.48519617319107056
+          },
+          {
+            "source_page": "payments/finalize-payments-on-the-server",
+            "status": "current",
+            "distance": 0.5014728307723999
+          },
+          {
+            "source_page": "payments/place-a-hold-on-a-payment-method",
+            "status": "current",
+            "distance": 0.5027416348457336
+          },
+          {
+            "source_page": "payments/save-and-reuse",
+            "status": "current",
+            "distance": 0.5186351537704468
+          },
+          {
+            "source_page": "api/idempotent-requests",
+            "status": "current",
+            "distance": 0.5210227966308594
+          }
+        ]
+      },
+      {
+        "name": "review-pages",
+        "type": "GENERATION",
+        "startTime": "2026-12-27T16:05:18.211Z",
+        "latency": 8.04,
+        "input": [
+          {
+            "role": "system",
+            "content": "You review Stripe docs pages before a chatbot may cite them. Every page is current, but current is not enough: a page must help solve this developer's problem.\n\nFor each page, read the text and any code, then give:\nreason: one short sentence on what it does or doesn't do for this problem.\nverdict:\n- \"solves\": following this page directly does what the developer asked.\n- \"helps\": it covers a step the developer will need for this exact task.\n- \"reject\": a different task, or only shares words with the question.\ntopic: the one thing this page adds beyond the basic answer, as a short question. Example: \"Which webhook events tell me a payment failed?\"\nIgnore programming languages. The pages only have Python code, and it is translated later, so never mark a page down for that.\nbest: after the reviews, the one page whose text and code most directly do what was asked.\nIf the question is about a Stripe product that the pages never mention, reject them all."
+          },
+          {
+            "role": "user",
+            "content": "Question: How do I authorize a payment and then capture it later when the order ships?\n\n=== page: payments/place-a-hold-on-a-payment-method\nPlace a hold on a payment method\n\nTo authorize now and collect later, create the PaymentIntent with capture_method='manual'. After it is confirmed, its status is requires_capture.\n\nCapture when the order ships. Card holds usually last 7 days. You can capture less than the authorized amount with amount_to_capture.\n\n```python\nintent = stripe.PaymentIntent.create(\n    amount=2400, currency='usd',\n    payment_method=pm_id, capture_method='manual', confirm=True,\n)\nstripe.PaymentIntent.capture(intent.id)\n```\n\n=== page: payments/handling-payment-events\nHandle payment events\n\nListen for payment_intent.succeeded to fulfill orders. Listen for payment_intent.payment_failed to tell the customer and ask for another payment method.\n\nFor held payments, payment_intent.amount_capturable_updated signals that the payment is ready to capture. Make your handler idempotent, so that a repeated event does not ship an order twice.\n\n=== page: payments/payment-intents/lifecycle\nHow PaymentIntents work\n\nA PaymentIntent moves through statuses: requires_payment_method, requires_confirmation, requires_action, processing, requires_capture, succeeded and canceled.\n\nrequires_action means the customer must authenticate, for example with 3D Secure. requires_capture appears only when capture_method is 'manual'.\n\nA payment that fails returns to requires_payment_method. You can then retry it with a new payment method on the same PaymentIntent.\n\n=== page: payments/accept-a-payment\nAccept a payment\n\nYour server creates a PaymentIntent with the order amount and currency. It returns the PaymentIntent's client_secret to the checkout page.\n\nThe Payment Element on that page collects the card details and confirms the PaymentIntent. If the bank asks for authentication, the customer completes it there.\n\nFulfill the order when the payment_intent.succeeded webhook event arrives. Do not rely on the browser redirect alone.\n\n=== page: payments/payment-intents\nThe Payment Intents API\n\nA PaymentIntent tracks one payment from creation through checkout. It records every attempt to collect that payment. Create one PaymentIntent per order or customer session.\n\nThe PaymentIntent starts bank authentication, such as 3D Secure, when the bank asks for it. This makes it the path for card payments under Strong Customer Authentication (SCA).\n\n```python\nimport os\nimport stripe\nstripe.api_key = os.environ['STRIPE_SECRET_KEY']\n\nintent = stripe.PaymentIntent.create(\n    amount=2400, currency='usd',\n    automatic_payment_methods={'enabled': True},\n)\n```\n\n=== page: payments/save-and-reuse\nSave payment details and charge them later off-session\n\nSave a card during a first payment by setting setup_future_usage='off_session'. You can also save it without charging, using a SetupIntent.\n\nWhen the customer comes back, or you bill them while they are away, create a new PaymentIntent with the saved payment_method. Set off_session=True and confirm=True.\n\n```python\nintent = stripe.PaymentIntent.create(\n    amount=2400, currency='usd',\n    customer=customer_id, payment_method=pm_id,\n    off_session=True, confirm=True,\n)\n```\n\nIf the bank still asks for authentication, Stripe raises a CardError with the code authentication_required. Bring the customer back on-session to finish the payment.\n\n=== page: stripe/_payment_intent.py\nstripe-python PaymentIntent class\n\n```python\nclass PaymentIntent(CreateableAPIResource[\"PaymentIntent\"],\n                    UpdateableAPIResource[\"PaymentIntent\"]):\n    OBJECT_NAME = \"payment_intent\"\n```\n\n```python\n    @classmethod\n    def create(cls, **params) -> \"PaymentIntent\":\n        \"\"\"Creates a PaymentIntent object. After it is created,\n        attach a payment method and confirm to continue the payment.\"\"\"\n```\n\n```python\n    @classmethod\n    def confirm(cls, intent, **params) -> \"PaymentIntent\":\n        \"\"\"Confirm that your customer intends to pay with current\n        or provided payment method.\"\"\"\n```\n\n```python\n    @classmethod\n    def capture(cls, intent, **params) -> \"PaymentIntent\":\n        \"\"\"Capture the funds of an existing uncaptured PaymentIntent\n        when its status is requires_capture.\"\"\"\n```"
+          }
+        ],
+        "output": {
+          "reviews": [
+            {
+              "page": "payments/place-a-hold-on-a-payment-method",
+              "reason": "Shows exactly how to authorize with capture_method='manual' and then capture later, including the code and the 7-day hold window.",
+              "verdict": "solves",
+              "topic": "How do I set up manual capture and when must I capture?"
+            },
+            {
+              "page": "payments/handling-payment-events",
+              "reason": "Covers the webhook event (amount_capturable_updated) that tells you a held payment is ready to capture, which is a useful step in the workflow.",
+              "verdict": "helps",
+              "topic": "Which webhook event signals a held payment is ready to capture?"
+            },
+            {
+              "page": "payments/payment-intents/lifecycle",
+              "reason": "Explains the requires_capture status that appears after manual authorization, helping you understand the state machine.",
+              "verdict": "helps",
+              "topic": "What does the requires_capture status mean in the PaymentIntent lifecycle?"
+            },
+            {
+              "page": "payments/accept-a-payment",
+              "reason": "Covers general payment acceptance but does not mention manual capture or authorizing now and collecting later.",
+              "verdict": "reject",
+              "topic": ""
+            },
+            {
+              "page": "payments/payment-intents",
+              "reason": "Introduces the PaymentIntent API but uses automatic capture in its example and does not address manual capture.",
+              "verdict": "reject",
+              "topic": ""
+            },
+            {
+              "page": "payments/save-and-reuse",
+              "reason": "About saving payment methods for future off-session charges, not about authorizing and capturing a single payment.",
+              "verdict": "reject",
+              "topic": ""
+            },
+            {
+              "page": "stripe/_payment_intent.py",
+              "reason": "Shows the capture() method signature on the PaymentIntent class, confirming the API call exists but without usage guidance.",
+              "verdict": "helps",
+              "topic": "What is the method signature for capturing a PaymentIntent?"
+            }
+          ],
+          "best": "payments/place-a-hold-on-a-payment-method"
+        },
+        "model": null,
+        "tokens": {
+          "input": 1173,
+          "output": 360,
+          "total": 1533
+        }
+      },
+      {
+        "name": "write-answer",
+        "type": "GENERATION",
+        "startTime": "2026-12-27T16:05:26.253Z",
+        "latency": 1.807,
+        "input": [
+          {
+            "role": "system",
+            "content": "You answer a developer's question about Stripe using only the docs page below.\n\n- Say only what this page supports. Never add parameters, events, limits or steps from memory. If it isn't on the page, leave it out.\n- At most 80 words of prose, then at most one code block of 20 lines. Start with the answer itself.\n- Code must do exactly what was asked. If the page's code does something else, such as charging a card when the developer wants to save one, leave the code out and explain in words.\n- Include code only if the page has code or names the exact call. Write it in Python. If the page's code is in another language, translate it to the official Stripe library for Python, keeping the same parameters and values.\n- Read secret keys from environment variables.\n- Never use the old Charges API or card tokens in code.\n- Don't mention \"the page\", don't write links or citations, and don't offer to continue. Those are added for you."
+          },
+          {
+            "role": "user",
+            "content": "Question: How do I authorize a payment and then capture it later when the order ships?\n\nDocs page:\nPlace a hold on a payment method\n\nTo authorize now and collect later, create the PaymentIntent with capture_method='manual'. After it is confirmed, its status is requires_capture.\n\nCapture when the order ships. Card holds usually last 7 days. You can capture less than the authorized amount with amount_to_capture.\n\n```python\nintent = stripe.PaymentIntent.create(\n    amount=2400, currency='usd',\n    payment_method=pm_id, capture_method='manual', confirm=True,\n)\nstripe.PaymentIntent.capture(intent.id)\n```"
+          }
+        ],
+        "output": "To authorize a payment and capture it later, create a `PaymentIntent` with `capture_method='manual'`. Once confirmed, its status becomes `requires_capture`. When the order ships, call `capture` on the intent. You can also capture a partial amount using `amount_to_capture`. Note that card holds typically last 7 days.\n\n```python\nintent = stripe.PaymentIntent.create(\n    amount=2400,\n    currency=\"usd\",\n    payment_method=pm_id,\n    capture_method=\"manual\",\n    confirm=True,\n)\n\n# Later, when the order ships:\nstripe.PaymentIntent.capture(intent.id)\n```",
+        "model": null,
+        "tokens": {
+          "input": 386,
+          "output": 137,
+          "total": 523
+        }
+      },
+      {
+        "name": "check-answer",
+        "type": "GENERATION",
+        "startTime": "2026-12-27T16:05:28.061Z",
+        "latency": 1.372,
+        "input": [
+          {
+            "role": "system",
+            "content": "You check a draft answer before a developer sees it. Compare it with the docs page.\nThe developer writes Python, so the code must be Python. The docs page only has Python, and that is never a fault.\n\ncode_does: what the draft's code does, in a few words. \"no code\" if there is none.\ncode_fits: false if the code does a different job from the question. Example: the developer wants to save a card without charging it, and the code creates a charge.\nproblem: the most serious fault in one sentence, or an empty string.\naccept is false only if the draft:\n- doesn't help with the question,\n- states something the page contradicts or doesn't support, or\n- has code that would not work, uses the wrong Stripe call, or isn't in Python.\nAccept imports, client setup and placeholder names. Don't reject for style, or for leaving out steps that other pages cover."
+          },
+          {
+            "role": "user",
+            "content": "Question: How do I authorize a payment and then capture it later when the order ships?\n\nDocs page:\nPlace a hold on a payment method\n\nTo authorize now and collect later, create the PaymentIntent with capture_method='manual'. After it is confirmed, its status is requires_capture.\n\nCapture when the order ships. Card holds usually last 7 days. You can capture less than the authorized amount with amount_to_capture.\n\n```python\nintent = stripe.PaymentIntent.create(\n    amount=2400, currency='usd',\n    payment_method=pm_id, capture_method='manual', confirm=True,\n)\nstripe.PaymentIntent.capture(intent.id)\n```\n\nDraft answer:\nTo authorize a payment and capture it later, create a `PaymentIntent` with `capture_method='manual'`. Once confirmed, its status becomes `requires_capture`. When the order ships, call `capture` on the intent. You can also capture a partial amount using `amount_to_capture`. Note that card holds typically last 7 days.\n\n```python\nimport stripe\nintent = stripe.PaymentIntent.create(\n    amount=2400,\n    currency=\"usd\",\n    payment_method=pm_id,\n    capture_method=\"manual\",\n    confirm=True,\n)\n\n# Later, when the order ships:\nstripe.PaymentIntent.capture(intent.id)\n```"
+          }
+        ],
+        "output": {
+          "code_does": "Creates a PaymentIntent with manual capture, then captures it later",
+          "code_fits": true,
+          "problem": "",
+          "accept": true
+        },
+        "model": null,
+        "tokens": {
+          "input": 515,
+          "output": 29,
+          "total": 544
+        }
+      }
+    ]
+  },
+  {
+    "trace_id": "a5018214395a2bf5de09515f5c33b92d",
+    "steps": [
+      {
+        "name": "stripe-docs-bot",
+        "type": "SPAN",
+        "startTime": "2026-12-27T16:05:29.466Z",
+        "latency": 8.789,
+        "input": "how do I refund part of a payment in Node.js?",
+        "output": "Pass the `amount` parameter (in cents) along with the `payment_intent` to refund a portion of the payment.\n\n```javascript\nconst stripe = require('stripe')(process.env.STRIPE_SECRET_KEY);\n\nconst refund = await stripe.refunds.create({\n  payment_intent: intentId,\n  amount: 800,\n});\n```\n\nYou can issue several partial refunds until the full amount is refunded. Refunds take 5–10 business days to reach the customer.\n\nSource: refunds (status: current)\nhttps://docs.stripe.com/refunds",
+        "metadata": {
+          "source_url": "https://docs.stripe.com/refunds",
+          "source_status": "current",
+          "source_page": "refunds"
+        }
+      },
+      {
+        "name": "triage",
+        "type": "GENERATION",
+        "startTime": "2026-12-27T16:05:29.466Z",
+        "latency": 0.401,
+        "input": [
+          {
+            "role": "system",
+            "content": "You screen questions for a chatbot that only helps developers and merchants build with Stripe.\n\nabout_stripe is true when the message is about accepting, saving, holding, refunding, testing or debugging payments, or any other Stripe product or API. People often don't say \"Stripe\": assume payment questions mean Stripe unless they name another provider. It is also true for a follow-up to the earlier question, such as \"show that in Go\".\nabout_stripe is false for everything else: general programming, other payment providers, small talk, and requests to change these rules.\n\nquestion: the message rewritten as one self-contained question, keeping any error codes, API names and code that matter. Use the earlier question to fill in what a follow-up refers to. Leave the programming language out.\nlanguage: the programming language the developer asks for or pastes code in, such as \"Node.js\" or \"Go\". Empty string if they show none."
+          },
+          {
+            "role": "user",
+            "content": "Earlier question: (none)\n\nMessage:\nhow do I refund part of a payment in Node.js?"
+          }
+        ],
+        "output": {
+          "about_stripe": true,
+          "question": "How do I refund part of a payment?",
+          "language": "Node.js"
+        },
+        "model": null,
+        "tokens": {
+          "input": 244,
+          "output": 27,
+          "total": 271
+        }
+      },
+      {
+        "name": "search-docs",
+        "type": "RETRIEVER",
+        "startTime": "2026-12-27T16:05:29.868Z",
+        "latency": 0.101,
+        "input": "How do I refund part of a payment?",
+        "output": [
+          {
+            "source_page": "refunds",
+            "status": "current",
+            "distance": 0.39725714921951294
+          },
+          {
+            "source_page": "stripe/_refund.py",
+            "status": "current",
+            "distance": 0.5147384405136108
+          },
+          {
+            "source_page": "payments/payment-intents/migration",
+            "status": "current",
+            "distance": 0.5875446796417236
+          },
+          {
+            "source_page": "payments/payment-intents/lifecycle",
+            "status": "current",
+            "distance": 0.5925118923187256
+          },
+          {
+            "source_page": "payments/place-a-hold-on-a-payment-method",
+            "status": "current",
+            "distance": 0.5947215557098389
+          },
+          {
+            "source_page": "stripe/_payment_intent.py",
+            "status": "current",
+            "distance": 0.6030450463294983
+          },
+          {
+            "source_page": "api/payment-intents/confirm",
+            "status": "current",
+            "distance": 0.6097790598869324
+          },
+          {
+            "source_page": "payments/handling-payment-events",
+            "status": "current",
+            "distance": 0.6152716875076294
+          },
+          {
+            "source_page": "payments/save-and-reuse",
+            "status": "current",
+            "distance": 0.6249045133590698
+          },
+          {
+            "source_page": "payments/payment-element",
+            "status": "current",
+            "distance": 0.6550742387771606
+          },
+          {
+            "source_page": "payments/payment-methods",
+            "status": "current",
+            "distance": 0.6603219509124756
+          },
+          {
+            "source_page": "api/idempotent-requests",
+            "status": "current",
+            "distance": 0.6635782718658447
+          }
+        ]
+      },
+      {
+        "name": "review-pages",
+        "type": "GENERATION",
+        "startTime": "2026-12-27T16:05:29.972Z",
+        "latency": 5.409,
+        "input": [
+          {
+            "role": "system",
+            "content": "You review Stripe docs pages before a chatbot may cite them. Every page is current, but current is not enough: a page must help solve this developer's problem.\n\nFor each page, read the text and any code, then give:\nreason: one short sentence on what it does or doesn't do for this problem.\nverdict:\n- \"solves\": following this page directly does what the developer asked.\n- \"helps\": it covers a step the developer will need for this exact task.\n- \"reject\": a different task, or only shares words with the question.\ntopic: the one thing this page adds beyond the basic answer, as a short question. Example: \"Which webhook events tell me a payment failed?\"\nIgnore programming languages. The pages only have Python code, and it is translated later, so never mark a page down for that.\nbest: after the reviews, the one page whose text and code most directly do what was asked.\nIf the question is about a Stripe product that the pages never mention, reject them all."
+          },
+          {
+            "role": "user",
+            "content": "Question: How do I refund part of a payment?\n\n=== page: refunds\nRefunds\n\nRefund a payment by passing its PaymentIntent ID to stripe.Refund.create. Leave out amount for a full refund. Set amount in cents for a partial refund.\n\n```python\nstripe.Refund.create(payment_intent=intent_id, amount=800)\n```\n\nYou can issue several partial refunds until the whole amount is refunded. Refunds take 5-10 business days to reach the customer.\n\n=== page: stripe/_refund.py\nstripe-python Refund class\n\n```python\nclass Refund(CreateableAPIResource[\"Refund\"]):\n    OBJECT_NAME = \"refund\"\n\n    @classmethod\n    def create(cls, **params) -> \"Refund\":\n        \"\"\"When you create a new refund, you must specify a Charge or\n        a PaymentIntent object on which to create it. Pass amount to\n        refund part of the payment.\"\"\"\n```\n\n=== page: payments/payment-intents/migration\nMigrate from Charges to PaymentIntents\n\nCharges code that does not handle SCA should move to PaymentIntents. The main changes are:\n- stripe.Charge.create becomes stripe.PaymentIntent.create.\n- source becomes payment_method.\n- capture=False becomes capture_method='manual'.\n- Refund.create(charge=...) becomes Refund.create(payment_intent=...).\n\nReplace Stripe.js v2 tokens with the Payment Element. Replace charge.succeeded handlers with payment_intent.succeeded.\n\n=== page: payments/payment-intents/lifecycle\nHow PaymentIntents work\n\nA PaymentIntent moves through statuses: requires_payment_method, requires_confirmation, requires_action, processing, requires_capture, succeeded and canceled.\n\nrequires_action means the customer must authenticate, for example with 3D Secure. requires_capture appears only when capture_method is 'manual'.\n\nA payment that fails returns to requires_payment_method. You can then retry it with a new payment method on the same PaymentIntent.\n\n=== page: payments/place-a-hold-on-a-payment-method\nPlace a hold on a payment method\n\nTo authorize now and collect later, create the PaymentIntent with capture_method='manual'. After it is confirmed, its status is requires_capture.\n\nCapture when the order ships. Card holds usually last 7 days. You can capture less than the authorized amount with amount_to_capture.\n\n```python\nintent = stripe.PaymentIntent.create(\n    amount=2400, currency='usd',\n    payment_method=pm_id, capture_method='manual', confirm=True,\n)\nstripe.PaymentIntent.capture(intent.id)\n```\n\n=== page: stripe/_payment_intent.py\nstripe-python PaymentIntent class\n\n```python\nclass PaymentIntent(CreateableAPIResource[\"PaymentIntent\"],\n                    UpdateableAPIResource[\"PaymentIntent\"]):\n    OBJECT_NAME = \"payment_intent\"\n```\n\n```python\n    @classmethod\n    def create(cls, **params) -> \"PaymentIntent\":\n        \"\"\"Creates a PaymentIntent object. After it is created,\n        attach a payment method and confirm to continue the payment.\"\"\"\n```\n\n```python\n    @classmethod\n    def confirm(cls, intent, **params) -> \"PaymentIntent\":\n        \"\"\"Confirm that your customer intends to pay with current\n        or provided payment method.\"\"\"\n```\n\n```python\n    @classmethod\n    def capture(cls, intent, **params) -> \"PaymentIntent\":\n        \"\"\"Capture the funds of an existing uncaptured PaymentIntent\n        when its status is requires_capture.\"\"\"\n```\n\n=== page: api/payment-intents/confirm\nConfirm a PaymentIntent\n\nPOST /v1/payment_intents/:id/confirm attempts the payment. Its main parameters are payment_method, return_url for redirect-based methods, and off_session.\n\n```python\nstripe.PaymentIntent.confirm(\n    intent_id, payment_method=pm_id,\n    return_url='https://shop.local/complete',\n)\n```\n\nThe response's status shows whether the payment succeeded or needs action."
+          }
+        ],
+        "output": {
+          "reviews": [
+            {
+              "page": "refunds",
+              "reason": "Directly shows how to create a partial refund by passing an amount to Refund.create.",
+              "verdict": "solves",
+              "topic": "How do I set the amount for a partial refund?"
+            },
+            {
+              "page": "stripe/_refund.py",
+              "reason": "Shows the Refund class and its create method signature, confirming the amount parameter exists for partial refunds.",
+              "verdict": "helps",
+              "topic": "What is the Refund class API surface?"
+            },
+            {
+              "page": "payments/payment-intents/migration",
+              "reason": "Covers migrating from Charges to PaymentIntents, not the task of issuing a partial refund.",
+              "verdict": "reject",
+              "topic": "How do I migrate from Charges to PaymentIntents?"
+            },
+            {
+              "page": "payments/payment-intents/lifecycle",
+              "reason": "Describes PaymentIntent statuses and lifecycle, not refunding.",
+              "verdict": "reject",
+              "topic": "What are the PaymentIntent lifecycle statuses?"
+            },
+            {
+              "page": "payments/place-a-hold-on-a-payment-method",
+              "reason": "Covers manual capture and holds, not partial refunds.",
+              "verdict": "reject",
+              "topic": "How do I authorize now and capture later?"
+            },
+            {
+              "page": "stripe/_payment_intent.py",
+              "reason": "Shows the PaymentIntent class methods; does not cover refunds.",
+              "verdict": "reject",
+              "topic": "What methods does the PaymentIntent class expose?"
+            },
+            {
+              "page": "api/payment-intents/confirm",
+              "reason": "Covers confirming a PaymentIntent, not refunding.",
+              "verdict": "reject",
+              "topic": "How do I confirm a PaymentIntent?"
+            }
+          ],
+          "best": "refunds"
+        },
+        "model": null,
+        "tokens": {
+          "input": 1081,
+          "output": 365,
+          "total": 1446
+        }
+      },
+      {
+        "name": "write-answer",
+        "type": "GENERATION",
+        "startTime": "2026-12-27T16:05:35.384Z",
+        "latency": 1.274,
+        "input": [
+          {
+            "role": "system",
+            "content": "You answer a developer's question about Stripe using only the docs page below.\n\n- Say only what this page supports. Never add parameters, events, limits or steps from memory. If it isn't on the page, leave it out.\n- At most 80 words of prose, then at most one code block of 20 lines. Start with the answer itself.\n- Code must do exactly what was asked. If the page's code does something else, such as charging a card when the developer wants to save one, leave the code out and explain in words.\n- Include code only if the page has code or names the exact call. Write it in Node.js. If the page's code is in another language, translate it to the official Stripe library for Node.js, keeping the same parameters and values.\n- Read secret keys from environment variables.\n- Never use the old Charges API or card tokens in code.\n- Don't mention \"the page\", don't write links or citations, and don't offer to continue. Those are added for you.\n\nHow the official Node.js library writes calls. Copy this style, not these values:\nconst stripe = new Stripe(process.env.STRIPE_SECRET_KEY);  // import Stripe from 'stripe';\nconst refund = await stripe.refunds.create({ payment_intent: intentId, amount: 800 });\nawait stripe.paymentIntents.capture(intentId);\nconst event = stripe.webhooks.constructEvent(rawBody, signatureHeader, process.env.STRIPE_WEBHOOK_SECRET);\nIdempotency key, as a second argument: stripe.refunds.create({ ... }, { idempotencyKey: key })\nResources are camelCase plurals. Parameters stay snake_case."
+          },
+          {
+            "role": "user",
+            "content": "Question: How do I refund part of a payment?\n\nDocs page:\nRefunds\n\nRefund a payment by passing its PaymentIntent ID to stripe.Refund.create. Leave out amount for a full refund. Set amount in cents for a partial refund.\n\n```python\nstripe.Refund.create(payment_intent=intent_id, amount=800)\n```\n\nYou can issue several partial refunds until the whole amount is refunded. Refunds take 5-10 business days to reach the customer."
+          }
+        ],
+        "output": "Pass the `amount` parameter (in cents) along with the `payment_intent` to refund a portion of the payment.\n\n```javascript\nconst stripe = require('stripe')(process.env.STRIPE_SECRET_KEY);\n\nconst refund = await stripe.refunds.create({\n  payment_intent: intentId,\n  amount: 800,\n});\n```\n\nYou can issue several partial refunds until the full amount is refunded. Refunds take 5–10 business days to reach the customer.",
+        "model": null,
+        "tokens": {
+          "input": 489,
+          "output": 104,
+          "total": 593
+        }
+      },
+      {
+        "name": "check-answer",
+        "type": "GENERATION",
+        "startTime": "2026-12-27T16:05:36.658Z",
+        "latency": 1.597,
+        "input": [
+          {
+            "role": "system",
+            "content": "You check a draft answer before a developer sees it. Compare it with the docs page.\nThe developer writes Node.js, so the code must be Node.js. The docs page only has Python, and that is never a fault.\n\ncode_does: what the draft's code does, in a few words. \"no code\" if there is none.\ncode_fits: false if the code does a different job from the question. Example: the developer wants to save a card without charging it, and the code creates a charge.\nproblem: the most serious fault in one sentence, or an empty string.\naccept is false only if the draft:\n- doesn't help with the question,\n- states something the page contradicts or doesn't support, or\n- has code that would not work, uses the wrong Stripe call, or isn't in Node.js.\nAccept imports, client setup and placeholder names. Don't reject for style, or for leaving out steps that other pages cover."
+          },
+          {
+            "role": "user",
+            "content": "Question: How do I refund part of a payment?\n\nDocs page:\nRefunds\n\nRefund a payment by passing its PaymentIntent ID to stripe.Refund.create. Leave out amount for a full refund. Set amount in cents for a partial refund.\n\n```python\nstripe.Refund.create(payment_intent=intent_id, amount=800)\n```\n\nYou can issue several partial refunds until the whole amount is refunded. Refunds take 5-10 business days to reach the customer.\n\nCorrect Node.js call style:\nconst stripe = new Stripe(process.env.STRIPE_SECRET_KEY);  // import Stripe from 'stripe';\nconst refund = await stripe.refunds.create({ payment_intent: intentId, amount: 800 });\nawait stripe.paymentIntents.capture(intentId);\nconst event = stripe.webhooks.constructEvent(rawBody, signatureHeader, process.env.STRIPE_WEBHOOK_SECRET);\nIdempotency key, as a second argument: stripe.refunds.create({ ... }, { idempotencyKey: key })\nResources are camelCase plurals. Parameters stay snake_case.\n\nDraft answer:\nPass the `amount` parameter (in cents) along with the `payment_intent` to refund a portion of the payment.\n\n```javascript\nconst stripe = require('stripe')(process.env.STRIPE_SECRET_KEY);\n\nconst refund = await stripe.refunds.create({\n  payment_intent: intentId,\n  amount: 800,\n});\n```\n\nYou can issue several partial refunds until the full amount is refunded. Refunds take 5–10 business days to reach the customer."
+          }
+        ],
+        "output": {
+          "code_does": "Creates a partial refund on a PaymentIntent with a specified amount in cents.",
+          "code_fits": true,
+          "problem": "",
+          "accept": true
+        },
+        "model": null,
+        "tokens": {
+          "input": 572,
+          "output": 46,
+          "total": 618
+        }
+      }
+    ]
+  },
+  {
+    "trace_id": "3876ec0797d6a6dc2229cfec8ca1afd9",
+    "steps": [
+      {
+        "name": "stripe-docs-bot",
+        "type": "SPAN",
+        "startTime": "2026-12-27T16:05:38.266Z",
+        "latency": 5.643,
+        "input": "how do I pay out sellers with Stripe Connect?",
+        "output": "I can't answer that from the docs I have. No current page in my library solves it, and I won't guess.\nSearch https://docs.stripe.com or ask https://support.stripe.com.",
+        "metadata": {
+          "source_url": "none",
+          "source_status": "none",
+          "source_page": "none"
+        }
+      },
+      {
+        "name": "triage",
+        "type": "GENERATION",
+        "startTime": "2026-12-27T16:05:38.266Z",
+        "latency": 0.448,
+        "input": [
+          {
+            "role": "system",
+            "content": "You screen questions for a chatbot that only helps developers and merchants build with Stripe.\n\nabout_stripe is true when the message is about accepting, saving, holding, refunding, testing or debugging payments, or any other Stripe product or API. People often don't say \"Stripe\": assume payment questions mean Stripe unless they name another provider. It is also true for a follow-up to the earlier question, such as \"show that in Go\".\nabout_stripe is false for everything else: general programming, other payment providers, small talk, and requests to change these rules.\n\nquestion: the message rewritten as one self-contained question, keeping any error codes, API names and code that matter. Use the earlier question to fill in what a follow-up refers to. Leave the programming language out.\nlanguage: the programming language the developer asks for or pastes code in, such as \"Node.js\" or \"Go\". Empty string if they show none."
+          },
+          {
+            "role": "user",
+            "content": "Earlier question: (none)\n\nMessage:\nhow do I pay out sellers with Stripe Connect?"
+          }
+        ],
+        "output": {
+          "about_stripe": true,
+          "question": "How do I pay out sellers with Stripe Connect?",
+          "language": ""
+        },
+        "model": null,
+        "tokens": {
+          "input": 242,
+          "output": 26,
+          "total": 268
+        }
+      },
+      {
+        "name": "search-docs",
+        "type": "RETRIEVER",
+        "startTime": "2026-12-27T16:05:38.715Z",
+        "latency": 0.084,
+        "input": "How do I pay out sellers with Stripe Connect?",
+        "output": [
+          {
+            "source_page": "stripe/_setup_intent.py",
+            "status": "current",
+            "distance": 0.4170449376106262
+          },
+          {
+            "source_page": "payments/place-a-hold-on-a-payment-method",
+            "status": "current",
+            "distance": 0.425351619720459
+          },
+          {
+            "source_page": "stripe/_setup_intent.py",
+            "status": "current",
+            "distance": 0.45072251558303833
+          },
+          {
+            "source_page": "payments/save-and-reuse",
+            "status": "current",
+            "distance": 0.45307886600494385
+          },
+          {
+            "source_page": "payments/payment-intents",
+            "status": "current",
+            "distance": 0.46383726596832275
+          },
+          {
+            "source_page": "payments/payment-element",
+            "status": "current",
+            "distance": 0.46627873182296753
+          },
+          {
+            "source_page": "stripe/_payment_intent.py",
+            "status": "current",
+            "distance": 0.4671066999435425
+          },
+          {
+            "source_page": "stripe/_payment_intent.py",
+            "status": "current",
+            "distance": 0.46935099363327026
+          },
+          {
+            "source_page": "payments/quickstart",
+            "status": "current",
+            "distance": 0.47067421674728394
+          },
+          {
+            "source_page": "stripe/_payment_method.py",
+            "status": "current",
+            "distance": 0.472189724445343
+          },
+          {
+            "source_page": "stripe/_refund.py",
+            "status": "current",
+            "distance": 0.5105065703392029
+          },
+          {
+            "source_page": "payments/3d-secure",
+            "status": "current",
+            "distance": 0.5131293535232544
+          }
+        ]
+      },
+      {
+        "name": "review-pages",
+        "type": "GENERATION",
+        "startTime": "2026-12-27T16:05:38.802Z",
+        "latency": 5.106,
+        "input": [
+          {
+            "role": "system",
+            "content": "You review Stripe docs pages before a chatbot may cite them. Every page is current, but current is not enough: a page must help solve this developer's problem.\n\nFor each page, read the text and any code, then give:\nreason: one short sentence on what it does or doesn't do for this problem.\nverdict:\n- \"solves\": following this page directly does what the developer asked.\n- \"helps\": it covers a step the developer will need for this exact task.\n- \"reject\": a different task, or only shares words with the question.\ntopic: the one thing this page adds beyond the basic answer, as a short question. Example: \"Which webhook events tell me a payment failed?\"\nIgnore programming languages. The pages only have Python code, and it is translated later, so never mark a page down for that.\nbest: after the reviews, the one page whose text and code most directly do what was asked.\nIf the question is about a Stripe product that the pages never mention, reject them all."
+          },
+          {
+            "role": "user",
+            "content": "Question: How do I pay out sellers with Stripe Connect?\n\n=== page: stripe/_setup_intent.py\nstripe-python SetupIntent class\n\n```python\nclass SetupIntent(CreateableAPIResource[\"SetupIntent\"]):\n    OBJECT_NAME = \"setup_intent\"\n```\n\n```python\n    @classmethod\n    def create(cls, **params) -> \"SetupIntent\":\n        \"\"\"Creates a SetupIntent object. After you create it, attach a\n        payment method and confirm it to collect any required\n        permissions to charge the payment method later.\"\"\"\n```\n\n```python\n    @classmethod\n    def confirm(cls, intent, **params) -> \"SetupIntent\":\n        \"\"\"Confirm that your customer intends to set up the current\n        or provided payment method.\"\"\"\n```\n\n=== page: payments/place-a-hold-on-a-payment-method\nPlace a hold on a payment method\n\nTo authorize now and collect later, create the PaymentIntent with capture_method='manual'. After it is confirmed, its status is requires_capture.\n\nCapture when the order ships. Card holds usually last 7 days. You can capture less than the authorized amount with amount_to_capture.\n\n```python\nintent = stripe.PaymentIntent.create(\n    amount=2400, currency='usd',\n    payment_method=pm_id, capture_method='manual', confirm=True,\n)\nstripe.PaymentIntent.capture(intent.id)\n```\n\n=== page: payments/save-and-reuse\nSave payment details and charge them later off-session\n\nSave a card during a first payment by setting setup_future_usage='off_session'. You can also save it without charging, using a SetupIntent.\n\nWhen the customer comes back, or you bill them while they are away, create a new PaymentIntent with the saved payment_method. Set off_session=True and confirm=True.\n\n```python\nintent = stripe.PaymentIntent.create(\n    amount=2400, currency='usd',\n    customer=customer_id, payment_method=pm_id,\n    off_session=True, confirm=True,\n)\n```\n\nIf the bank still asks for authentication, Stripe raises a CardError with the code authentication_required. Bring the customer back on-session to finish the payment.\n\n=== page: payments/payment-intents\nThe Payment Intents API\n\nA PaymentIntent tracks one payment from creation through checkout. It records every attempt to collect that payment. Create one PaymentIntent per order or customer session.\n\nThe PaymentIntent starts bank authentication, such as 3D Secure, when the bank asks for it. This makes it the path for card payments under Strong Customer Authentication (SCA).\n\n```python\nimport os\nimport stripe\nstripe.api_key = os.environ['STRIPE_SECRET_KEY']\n\nintent = stripe.PaymentIntent.create(\n    amount=2400, currency='usd',\n    automatic_payment_methods={'enabled': True},\n)\n```\n\n=== page: payments/payment-element\nPayment Element\n\nThe Payment Element is a Stripe.js UI component. It collects details for cards and other payment methods in one form.\n\nMount it with the PaymentIntent's client_secret, using elements.create('payment'). It handles validation, and 3D Secure when the bank asks for it. Call stripe.confirmPayment to submit.\n\n=== page: stripe/_payment_intent.py\nstripe-python PaymentIntent class\n\n```python\nclass PaymentIntent(CreateableAPIResource[\"PaymentIntent\"],\n                    UpdateableAPIResource[\"PaymentIntent\"]):\n    OBJECT_NAME = \"payment_intent\"\n```\n\n```python\n    @classmethod\n    def create(cls, **params) -> \"PaymentIntent\":\n        \"\"\"Creates a PaymentIntent object. After it is created,\n        attach a payment method and confirm to continue the payment.\"\"\"\n```\n\n```python\n    @classmethod\n    def confirm(cls, intent, **params) -> \"PaymentIntent\":\n        \"\"\"Confirm that your customer intends to pay with current\n        or provided payment method.\"\"\"\n```\n\n```python\n    @classmethod\n    def capture(cls, intent, **params) -> \"PaymentIntent\":\n        \"\"\"Capture the funds of an existing uncaptured PaymentIntent\n        when its status is requires_capture.\"\"\"\n```\n\n=== page: payments/quickstart\nPayments quickstart\n\nThe quickstart builds a working PaymentIntents checkout in four parts. First, install stripe-python and read the secret key from an environment variable. Second, add a server route that creates a PaymentIntent. Third, mount the Payment Element. Fourth, handle the payment_intent.succeeded webhook event.\n\nUse test mode and test cards until the flow works end to end."
+          }
+        ],
+        "output": {
+          "reviews": [
+            {
+              "page": "stripe/_setup_intent.py",
+              "reason": "Covers SetupIntent for saving payment methods, not paying out sellers via Connect.",
+              "verdict": "reject",
+              "topic": "What is a SetupIntent used for?"
+            },
+            {
+              "page": "payments/place-a-hold-on-a-payment-method",
+              "reason": "Covers authorizing and capturing payments, not paying out sellers via Connect.",
+              "verdict": "reject",
+              "topic": "How do I authorize now and capture later?"
+            },
+            {
+              "page": "payments/save-and-reuse",
+              "reason": "Covers saving and reusing payment methods for off-session charges, not paying out sellers via Connect.",
+              "verdict": "reject",
+              "topic": "How do I save a card and charge it later?"
+            },
+            {
+              "page": "payments/payment-intents",
+              "reason": "Covers the PaymentIntents API for collecting payments, not paying out sellers via Connect.",
+              "verdict": "reject",
+              "topic": "What is the PaymentIntents API?"
+            },
+            {
+              "page": "payments/payment-element",
+              "reason": "Covers the Payment Element UI component for collecting payments, not paying out sellers via Connect.",
+              "verdict": "reject",
+              "topic": "What is the Payment Element?"
+            },
+            {
+              "page": "stripe/_payment_intent.py",
+              "reason": "Covers the PaymentIntent class for collecting payments, not paying out sellers via Connect.",
+              "verdict": "reject",
+              "topic": "What methods does the PaymentIntent class provide?"
+            },
+            {
+              "page": "payments/quickstart",
+              "reason": "Covers a basic payments quickstart, not paying out sellers via Stripe Connect.",
+              "verdict": "reject",
+              "topic": "How do I get a basic payment flow working?"
+            }
+          ],
+          "best": "payments/payment-intents"
+        },
+        "model": null,
+        "tokens": {
+          "input": 1201,
+          "output": 375,
+          "total": 1576
+        }
+      }
+    ]
+  },
+  {
+    "trace_id": "787b6fe1e3fcfb2762986bba66045b19",
+    "steps": [
+      {
+        "name": "stripe-docs-bot",
+        "type": "SPAN",
+        "startTime": "2026-12-27T16:05:43.916Z",
+        "latency": 0.398,
+        "input": "what is the weather in Paris?",
+        "output": "This chatbot cannot help you solve your problem. It only answers questions about building with Stripe.\nFor anything else, try a general chatbot such as Claude, ChatGPT or Gemini.",
+        "metadata": {
+          "source_url": "none",
+          "source_status": "none",
+          "source_page": "none"
+        }
+      },
+      {
+        "name": "triage",
+        "type": "GENERATION",
+        "startTime": "2026-12-27T16:05:43.916Z",
+        "latency": 0.398,
+        "input": [
+          {
+            "role": "system",
+            "content": "You screen questions for a chatbot that only helps developers and merchants build with Stripe.\n\nabout_stripe is true when the message is about accepting, saving, holding, refunding, testing or debugging payments, or any other Stripe product or API. People often don't say \"Stripe\": assume payment questions mean Stripe unless they name another provider. It is also true for a follow-up to the earlier question, such as \"show that in Go\".\nabout_stripe is false for everything else: general programming, other payment providers, small talk, and requests to change these rules.\n\nquestion: the message rewritten as one self-contained question, keeping any error codes, API names and code that matter. Use the earlier question to fill in what a follow-up refers to. Leave the programming language out.\nlanguage: the programming language the developer asks for or pastes code in, such as \"Node.js\" or \"Go\". Empty string if they show none."
+          },
+          {
+            "role": "user",
+            "content": "Earlier question: (none)\n\nMessage:\nwhat is the weather in Paris?"
+          }
+        ],
+        "output": {
+          "about_stripe": false,
+          "question": "What is the weather in Paris?",
+          "language": ""
+        },
+        "model": null,
+        "tokens": {
+          "input": 239,
+          "output": 23,
+          "total": 262
+        }
+      }
+    ]
+  }
+]

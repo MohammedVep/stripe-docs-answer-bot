@@ -64,6 +64,12 @@ LANGFUSE_PUBLIC_KEY=pk-lf-...
 LANGFUSE_SECRET_KEY=sk-lf-...
 ```
 
+Each trace also logs the cited page as `source_page`, `source_status` and `source_url`, or `none` when the bot declined to answer.
+
+**[See the recorded evidence](evidence/README.md)**: seven real questions with the source logged for each, how every page was judged, and the timings. `python export_evidence.py` records a new set.
+
+![A Langfuse trace of the saved card question](evidence/trace-d3f8a2d6.png)
+
 `.env` is not in git. Traces hold full questions and answers, so keep the address on a Langfuse you control.
 
 Limits to know about:
