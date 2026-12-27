@@ -57,6 +57,30 @@ Quoted from the prompt, with its original wording:
 
 **Keep the `current` filter on for the bot.** With both statuses searched, the refund question returns `legacy/charges/refund-a-charge` (`older`) first and `refunds` second. For the saved card question, 3 of the top 5 results are `older`.
 
+## Why vector search and not keyword search
+
+The design note asked for vector search in the first build. To see whether keyword search would have done just as well, we ran BM25, a standard keyword ranking method, over the same 43 pieces.
+
+| search | expected page | keyword rank | vector rank |
+|---|---|---|---|
+| how do I charge a customer's saved card when they come back to buy again? | `payments/save-and-reuse` | 2 | 1 |
+| how do I refund part of a payment in python? | `refunds` | 2 | 1 |
+| how do I give a buyer some of their money back? | `refunds` | not in top 5 | 1 |
+| `authentication_required` | `declines/codes` | 1 | 2 |
+| `pm_card_visa` | `payments/payment-methods` | 1 | 1 |
+
+These ranks are for `current` pages only. The first two questions come from `check.py`; the other three searches were added for this comparison.
+
+**Where keyword search helps.** It is good at exact names. For `authentication_required` it returned only the two current pieces that contain the code. Vector search put a page that never mentions it first.
+
+**Where it falls short.** It matches words, not meaning:
+
+- The saved card question shares "customer", "come" and "back" with `declines/codes`, so keyword search put that page first, just ahead of the right one.
+- "Charge" appears in 9 of the 10 `older` pieces. With both statuses searched, keyword search put `legacy/charges/saving-cards-with-customers` well ahead of everything else for that question. Vector search still put `payments/save-and-reuse` first.
+- "Give a buyer some of their money back" never says "refund", so keyword search missed the `refunds` page.
+
+**Why vector search fits this bot.** Developers ask in their own words, which often differ from the docs' words. The gap is small when the wording is close: keyword search also got the right page into the top 5 for all four `check.py` questions. This is a small test, so it supports the choice but does not settle it. Vector search does not replace the `current` filter either, as the refund result above shows. If developers often search for exact codes, combining both methods would be a sensible next step.
+
 ## How pages are split
 
 - Paragraphs and code blocks are packed into pieces of up to 500 characters, including the page title that starts each piece. The model ignores text past 256 tokens, so pieces stay under that.
