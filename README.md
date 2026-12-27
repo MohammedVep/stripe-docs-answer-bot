@@ -1,0 +1,65 @@
+# stripe-docs-answer-bot
+
+A searchable library of Stripe payments docs for an answer bot. It splits 37 sources (30 docs pages and 7 stripe-python modules) into pieces and stores them in one ChromaDB collection, `stripe_docs`, saved on disk in `chroma_db/`. Search uses ChromaDB's default embedding model.
+
+Every piece carries two labels: `status` (`current` or `older`) and `source_page`. `current` means PaymentIntents, and `older` means the legacy Charges API.
+
+## Piece count per status
+
+| status | sources | pieces |
+|---|---|---|
+| current | 27 | 33 |
+| older | 10 | 10 |
+| **total** | **37** | **43** |
+
+There are more pieces than sources because longer pages are split into several pieces. `load.py` prints these piece counts after every load, read back from the saved collection.
+
+## Run it
+
+Use Python 3.12. On Python 3.15, installing ChromaDB picked an old release that does not import.
+
+```sh
+python3.12 -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+
+python load.py     # split and load the 37 sources, print the counts
+python check.py    # check counts, tags and search results
+python ask.py "how do I accept a payment from a customer?"
+```
+
+The first run downloads the embedding model (about 80 MB). `chroma_db/` is not in git, so run `load.py` once after cloning. Running it again replaces the collection.
+
+`ask.py` searches `current` pages by default. Use `--status older` or `--status all` to change that, and `--top` to change the number of results from 5.
+
+## Key instructions given to Claude Code
+
+Quoted from the prompt, with its original wording:
+
+> build a searchable stripe docs library which will split and load all 37 information for the bot with the power of ChromaDB's default embedding model
+
+> each piece status can be either current or older and it saves records to its One chromaDB collection called stripe_docs. Status must be from pages manifest tag, and ensure both status and source page is saved with every piece.
+
+> Make sure it prints the piece count per statuf after loading so it can compare it against total number of pieces
+
+> If a developer wants to know how to accept customer payment, check it against the library such as payments/accept-a-payment and provide the right pages near top with correct status.
+
+## What the check found
+
+`check.py` confirms that all 37 `source_page` values are stored, that the status counts add up to the total, and that every piece's status matches the manifest. It then asks four developer questions and looks for the right page in the top 5 `current` results:
+
+| question | expected page | rank |
+|---|---|---|
+| how do I accept a payment from a customer? | `payments/accept-a-payment` | 1 |
+| how do I charge a customer's saved card when they come back to buy again? | `payments/save-and-reuse` | 1 |
+| how do I take the payment now but only capture it when the order ships? | `payments/place-a-hold-on-a-payment-method` | 1 |
+| how do I refund part of a payment in python? | `refunds` | 1 |
+
+**Keep the `current` filter on for the bot.** With both statuses searched, the refund question returns `legacy/charges/refund-a-charge` (`older`) first and `refunds` second. For the saved card question, 3 of the top 5 results are `older`.
+
+## How pages are split
+
+- Paragraphs and code blocks are packed into pieces of up to 500 characters, including the page title that starts each piece. The model ignores text past 256 tokens, so pieces stay under that.
+- Code blocks stay whole unless one is over 500 characters. Those are divided at blank lines.
+- Pieces do not overlap.
+- The status comes from the manifest in `data/stripe_docs_slice.md`, never from the wording of the text. Loading stops if a page's own status line disagrees with the manifest.
