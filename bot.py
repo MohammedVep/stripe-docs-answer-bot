@@ -14,7 +14,7 @@ import urllib.request
 import uuid
 from difflib import SequenceMatcher
 
-from library import SOURCE_FILE, open_collection, parse_manifest, search
+from library import CURRENT_ONLY, SOURCE_FILE, open_collection, parse_manifest, search
 from sdks import GO_MODULE, style_for
 from tracing import step, trace_url
 
@@ -30,8 +30,9 @@ REFUSAL = (
     "ChatGPT or Gemini."
 )
 NOT_COVERED = (
-    "I can't answer that from the docs I have. No current page in my library solves it, "
-    "and I won't guess.\nSearch https://docs.stripe.com or ask https://support.stripe.com."
+    "No current page in my library answers this, and I won't guess.\n"
+    "Try another chatbot, such as Claude, and please send feedback asking the Stripe team "
+    "to add up-to-date docs on this topic: https://support.stripe.com."
 )
 NO_MORE = "That's everything the current docs in my library say about this. Ask me another question."
 NOTHING_YET = "There's nothing to continue yet. Ask me a question about building with Stripe."
@@ -150,6 +151,11 @@ def obj(**properties):
     return {"type": "object", "properties": properties, "required": list(properties)}
 
 
+def score(hit):
+    """Match score for a search result. Higher means closer to the question."""
+    return round(1 - hit["distance"], 3)
+
+
 def page_url(page):
     if page.endswith(".py"):
         return f"https://github.com/stripe/stripe-python/blob/master/{page}"
@@ -257,6 +263,7 @@ class Chat:
         self.session = str(uuid.uuid4())  # groups one conversation's traces
         self.trace_url = None  # Langfuse link for the last reply, if tracing is on
         self.source = None     # page cited by the last reply, None if it cited nothing
+        self.matches = {}      # page: its closest piece in ChromaDB, with status and distance
         self.language = DEFAULT_LANGUAGE
         self.question = ""
         self.pages = []    # accepted pages not used yet, best first: (page, topic)
@@ -275,9 +282,11 @@ class Chat:
         with step("stripe-docs-bot", session=self.session, input=message) as trace:
             self.trace_url, self.source = trace_url(), None
             answer = self._reply(message.strip())
+            match = self.matches[self.source] if self.source else None
             trace.update(output=answer, metadata={
                 "source_page": self.source or "none",
-                "source_status": "current" if self.source else "none",
+                "source_status": match["status"] if match else "none",
+                "source_score": score(match) if match else "none",
                 "source_url": page_url(self.source) if self.source else "none",
             })
             return answer
@@ -310,7 +319,7 @@ class Chat:
 
     def _page_text(self, page):
         found = self.collection.get(
-            where={"$and": [{"source_page": page}, {"status": "current"}]}, include=["documents"]
+            where={"$and": [{"source_page": page}, CURRENT_ONLY]}, include=["documents"]
         )
         pieces = [text for _, text in sorted(
             zip(found["ids"], found["documents"]), key=lambda p: int(p[0].rsplit("#", 1)[1])
@@ -321,11 +330,16 @@ class Chat:
     def _review_pages(self):
         """Find current pages, then keep only those that help with the question."""
         # Several pieces often come from one page, so fetch more pieces than pages needed.
-        with step("search-docs", "retriever", input=self.question) as retriever:
-            hits = search(self.collection, self.question, top=12, status="current")
+        with step("search-docs", "retriever", input=self.question,
+                  metadata={"chromadb_filter": CURRENT_ONLY}) as retriever:
+            hits = search(self.collection, self.question, top=12)
             retriever.update(output=[
-                {k: hit[k] for k in ("source_page", "status", "distance")} for hit in hits
+                {**{k: hit[k] for k in ("source_page", "status", "distance")}, "score": score(hit)}
+                for hit in hits
             ])
+        self.matches = {}
+        for hit in hits:  # best first, so the first piece of a page is its closest
+            self.matches.setdefault(hit["source_page"], hit)
         found = list(dict.fromkeys(hit["source_page"] for hit in hits))[:REVIEW_PAGES]
         listing = "\n\n".join(
             f"=== page: {page}\n{self._page_text(page)}" for page in found
@@ -369,7 +383,7 @@ class Chat:
         page, text = self.slices.pop(0)
         self.shown.append(text)
         self.source = page
-        reply = f"{text}\n\nSource: {page} (status: current)\n{page_url(page)}"
+        reply = f"{text}\n\nSource: {page} (status: {self.matches[page]['status']})\n{page_url(page)}"
         if self.slices or self.pages:
             reply += f"\n\n{CONTINUE}"
         return reply

@@ -30,7 +30,7 @@ python ask.py "how do I accept a payment from a customer?"
 
 The first run downloads the embedding model (about 80 MB). `chroma_db/` is not in git, so run `load.py` once after cloning. Running it again replaces the collection.
 
-`ask.py` searches `current` pages by default. Use `--status older` or `--status all` to change that, and `--top` to change the number of results from 5.
+`ask.py` searches `current` pages only. Use `--top` to change the number of results from 5.
 
 ## The chatbot
 
@@ -46,13 +46,13 @@ python chat.py --verbose                   # also show how each source was judge
 What happens to each question:
 
 1. **Is it about building with Stripe?** If not, the bot says it cannot help and points to general chatbots.
-2. **Which pages solve it?** The bot finds up to 7 `current` pages and reviews each one, including its code. Being current is not enough: if no page solves the problem, the bot says so and does not guess. `older` pages are never used.
+2. **Which pages solve it?** The bot finds up to 7 `current` pages and reviews each one, including its code. Being current is not enough: if no page solves the problem, the bot does not guess. It suggests another chatbot, such as Claude, and asks the developer to send the Stripe team feedback about the missing docs. `older` pages are never used: `search()` always applies `status = current` inside the ChromaDB query.
 3. **Answer one slice.** Each slice is written from one page and cites it. Typing `continue` gives the next slice, from the next page that helps.
 4. **Check the draft.** Plain code rejects legacy Charges calls, API names that are not on the cited page, repeats and broken Python. The model then checks that the code does what was asked. After two failed drafts the page is skipped.
 
 Code is written in the language the developer asks for, and Python otherwise. `sdks.py` holds the official call style for Node.js, Go, Ruby, PHP, Java and C#. The bot remembers the language until the developer names another.
 
-`python check_bot.py` tests all of this against the real model. Name groups to run only those, for example `python check_bot.py rules links`, which needs no model.
+`python check_bot.py` tests all of this against the real model. Name groups to run only those, for example `python check_bot.py rules current links`, which needs no model.
 
 ### Traces in Langfuse (optional)
 
@@ -64,7 +64,7 @@ LANGFUSE_PUBLIC_KEY=pk-lf-...
 LANGFUSE_SECRET_KEY=sk-lf-...
 ```
 
-Each trace also logs the cited page as `source_page`, `source_status` and `source_url`, or `none` when the bot declined to answer.
+Each trace also logs the cited page as `source_page`, `source_status`, `source_score` and `source_url`, or `none` when the bot declined to answer. The status is read from ChromaDB. The score is 1 minus the search distance, so higher is a closer match. The `search-docs` step logs the ChromaDB filter and the score of every result.
 
 **[See the recorded evidence](evidence/README.md)**: seven real questions with the source logged for each, how every page was judged, and the timings. `python export_evidence.py` records a new set.
 
@@ -102,7 +102,32 @@ Quoted from the prompt, with its original wording:
 | how do I take the payment now but only capture it when the order ships? | `payments/place-a-hold-on-a-payment-method` | 1 |
 | how do I refund part of a payment in python? | `refunds` | 1 |
 
-**Keep the `current` filter on for the bot.** With both statuses searched, the refund question returns `legacy/charges/refund-a-charge` (`older`) first and `refunds` second. For the saved card question, 3 of the top 5 results are `older`.
+**Why the `current` filter is always on.** When we tested with both statuses searched, the refund question returned `legacy/charges/refund-a-charge` (`older`) first and `refunds` second. For the saved card question, 3 of the top 5 results were `older`. The old pages repeat the developers' wording almost exactly, so distance alone can favour them.
+
+## Why an outdated page can win, and the rules that stop it
+
+**Cause.** Search scores wording, not age. The old Charges pages contain sentences almost identical to the questions developers ask, so without a status filter they rank high or first. A lower distance is a closer match:
+
+| question | closest sentence on the old page | closest passage on the current page | top result with no filter |
+|---|---|---|---|
+| how do I refund part of a payment in python? | "To refund part of a payment in Python, pass the charge ID..." 0.124 | 0.334 | `legacy/charges/refund-a-charge` (`older`) |
+| how do I charge a customer's saved card when they come back to buy again? | "To charge a saved card... when they come back to buy..." 0.170 | 0.397 | `payments/save-and-reuse`, but 3 of the top 5 are `older` |
+| how do I take the payment now but only capture it when the order ships? | "To take the payment now but capture it when the order ships..." 0.153 | 0.340 | `payments/place-a-hold-on-a-payment-method`, with an `older` page third |
+
+We reproduced this with the filter off. The bot itself already filtered on `current`, and none of its 15 Langfuse traces from before this change contained an `older` page. The gaps were that `ask.py` and `search()` could still return old pages, and that the logged status was fixed text rather than read from ChromaDB.
+
+**Rules.**
+
+1. `status = current` always runs as a filter inside the ChromaDB query. No option turns it off.
+2. Among current pages, the best match ranks first, and a page must also solve the question before the bot cites it.
+3. Old pages are never shown to anyone.
+4. If no current page answers, the bot suggests another chatbot, such as Claude, and asks the person to send the Stripe team feedback about the missing docs.
+5. The repo owner decides what is current, in the manifest in `data/stripe_docs_slice.md`.
+6. Every answer's source, status and match score are logged in Langfuse, so they can be checked before the answer is trusted.
+
+A question such as "process customer refund request" is answered from the current `refunds` page. Refunding by an old charge ID has no current page, so it gets the message in rule 4. `python check_bot.py current scope tickets` tests these rules.
+
+The recorded evidence was made before this change, so its no-answer message has the earlier wording and its traces have no score.
 
 ## Why vector search and not keyword search
 

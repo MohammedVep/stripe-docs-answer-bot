@@ -3,7 +3,7 @@
 python check_bot.py                 run every group
 python check_bot.py rules scope     run only these groups
 
-The rules and links groups need no model. The others ask the real model in Ollama.
+The rules, current and links groups need no model. The others ask the real model in Ollama.
 """
 
 import re
@@ -15,7 +15,7 @@ from bot import (
     CODE_BLOCK, CONTINUE, CONTINUE_WORDS, NO_MORE, NOT_COVERED, NOTHING_YET, REFUSAL,
     SLICE_CHARS, Chat, code_fault, fix_imports, page_url, repeats, split_slices, ungrounded,
 )
-from library import SOURCE_FILE, parse_manifest, parse_sources
+from library import SOURCE_FILE, open_collection, parse_manifest, parse_sources, search
 
 MANIFEST = parse_manifest(SOURCE_FILE.read_text(encoding="utf-8"))
 SOURCES = {page: f"{title}\n{body}" for page, _, title, body in
@@ -87,6 +87,20 @@ def rules():
     check("continue before any question is handled", Chat().reply("continue") == NOTHING_YET)
 
 
+def current():
+    """Older pages stay out of search, even when the question copies their wording."""
+    collection = open_collection()
+    for page in (p for p, s in MANIFEST.items() if s == "older"):
+        hits = search(collection, SOURCES[page], top=12)
+        check(f"wording of {page} only finds current pages",
+              bool(hits) and all(h["status"] == MANIFEST[h["source_page"]] == "current" for h in hits))
+    chat = Chat()
+    chat.matches, chat.slices = {"refunds": {"status": "from-chromadb"}}, [("refunds", "text")]
+    check("the cited status is read from ChromaDB", "(status: from-chromadb)" in chat._next_slice())
+    check("the no-answer message suggests Claude and feedback to Stripe",
+          "Claude" in NOT_COVERED and "feedback" in NOT_COVERED and "Stripe team" in NOT_COVERED)
+
+
 def links():
     """Every page the bot can cite must open. Needs the internet."""
     def status(page):
@@ -112,7 +126,9 @@ def scope():
     ):
         check(f"refused: {question}", Chat().reply(question) == REFUSAL)
     for question in ("how do I set up monthly subscriptions with Stripe Billing?",
-                     "how do I pay out sellers with Stripe Connect?"):
+                     "how do I pay out sellers with Stripe Connect?",
+                     "how do I refund a charge made with the old Charges API using the charge ID?",
+                     "how do I create a card token with Stripe.js v2?"):
         reply = Chat().reply(question)
         check(f"not in the library, so no guess: {question}", reply == NOT_COVERED, reply[:80])
 
@@ -133,6 +149,7 @@ def tickets():
         ("how do I take the payment now but only capture it when the order ships?",
          "payments/place-a-hold-on-a-payment-method"),
         ("how do I refund part of a payment in python?", "refunds"),
+        ("process customer refund request", "refunds"),
         ("stripe.Charge.create(amount=2400, currency='usd', source=token) fails with SCA. "
          "What do I use instead?", None),
     ):
@@ -165,7 +182,7 @@ def language():
     check("the chosen language is remembered", "webhook.ConstructEvent" in reply)
 
 
-GROUPS = {f.__name__: f for f in (rules, links, scope, merchant, tickets, solves, language)}
+GROUPS = {f.__name__: f for f in (rules, current, links, scope, merchant, tickets, solves, language)}
 for name in sys.argv[1:] or GROUPS:
     print(f"\n== {name}")
     GROUPS[name]()

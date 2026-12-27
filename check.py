@@ -46,18 +46,14 @@ check("every piece's status matches the manifest",
 
 for question, expected in QUESTIONS:
     print(f"\nQ: {question}")
-    for label, status in (("current only", "current"), ("both statuses", None)):
-        hits = search(collection, question, status=status)
-        pages = [h["source_page"] for h in hits]
-        print(f"  {label}:")
-        for rank, hit in enumerate(hits, 1):
-            print(f"    {rank}. [{hit['status']}] {hit['source_page']}  {hit['distance']:.3f}")
-        # Unfiltered results are shown for comparison. Only their tags are checked.
-        if status:
-            rank = pages.index(expected) + 1 if expected in pages else None
-            check(f"{expected} is in the top 5", rank is not None, f"rank {rank}")
-        check("returned tags match the manifest",
-              all(manifest[h["source_page"]] == h["status"] for h in hits))
+    hits = search(collection, question)
+    pages = [h["source_page"] for h in hits]
+    for rank, hit in enumerate(hits, 1):
+        print(f"  {rank}. [{hit['status']}] {hit['source_page']}  {hit['distance']:.3f}")
+    rank = pages.index(expected) + 1 if expected in pages else None
+    check(f"{expected} is in the top 5", rank is not None, f"rank {rank}")
+    check("every result is current in the manifest",
+          bool(hits) and all(manifest[h["source_page"]] == h["status"] == "current" for h in hits))
 
 print(f"\n{failures} checks failed" if failures else "\nAll checks passed")
 sys.exit(bool(failures))

@@ -14,6 +14,7 @@ DB_DIR = ROOT / "chroma_db"
 COLLECTION = "stripe_docs"
 EXPECTED_SOURCES = 37
 STATUSES = ("current", "older")
+CURRENT_ONLY = {"status": "current"}  # ChromaDB filter. Every search uses it.
 
 # The default model (all-MiniLM-L6-v2) reads at most 256 tokens and ignores the
 # rest, so pieces stay well below that.
@@ -142,12 +143,16 @@ def status_counts(collection):
     return Counter(m["status"] for m in metadatas)
 
 
-def search(collection, question, top=5, status="current"):
-    """Return the closest pieces, best first. status=None searches both statuses."""
+def search(collection, question, top=5):
+    """Return the closest current pieces, best first. Older pages are never searched.
+
+    Older pages often repeat a developer's wording almost exactly, so on distance
+    alone they can beat the current page.
+    """
     found = collection.query(
         query_texts=[question],
         n_results=top,
-        where={"status": status} if status else None,
+        where=CURRENT_ONLY,
         include=["documents", "metadatas", "distances"],
     )
     return [
