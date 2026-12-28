@@ -64,7 +64,7 @@ On 2026-12-28 the bot was asked 20 launch questions with known right answers. An
 | used an `older` source | 0/20 | 0/20 |
 | traced in Langfuse | 20/20 | 20/20 |
 
-The fixes added missing steps to 9 current pages, checked against the live Stripe docs, and tightened the bot's instructions. The same 20 questions were used to find the gaps, so expect less on new ones: 8 of 10 reworded questions got the full answer. Scores can also move by a question between runs.
+The fixes added missing steps to 10 current pages, checked against the live Stripe docs, and tightened the bot's instructions. The same 20 questions were used to find the gaps, so expect less on new ones: 8 of 10 reworded questions got the full answer. Scores can also move by a question between runs.
 
 Known weak spot: asked to keep a card on file today and bill it next month, the bot shows code that also charges the card today. Use a SetupIntent for that.
 
