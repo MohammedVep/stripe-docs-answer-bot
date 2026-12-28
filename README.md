@@ -8,9 +8,9 @@ Every piece carries two labels: `status` (`current` or `older`) and `source_page
 
 | status | sources | pieces |
 |---|---|---|
-| current | 27 | 33 |
+| current | 27 | 45 |
 | older | 10 | 10 |
-| **total** | **37** | **43** |
+| **total** | **37** | **55** |
 
 There are more pieces than sources because longer pages are split into several pieces. `load.py` prints these piece counts after every load, read back from the saved collection.
 
@@ -54,6 +54,20 @@ Code is written in the language the developer asks for, and Python otherwise. `s
 
 `python check_bot.py` tests all of this against the real model. Name groups to run only those, for example `python check_bot.py rules current links`, which needs no model.
 
+### Launch question accuracy
+
+On 2026-12-28 the bot was asked 20 launch questions with known right answers. An answer is correct when its first reply has the key call and settings.
+
+| | before | after |
+|---|---|---|
+| correct | 10/20 | 20/20 |
+| used an `older` source | 0/20 | 0/20 |
+| traced in Langfuse | 20/20 | 20/20 |
+
+The fixes added missing steps to 9 current pages, checked against the live Stripe docs, and tightened the bot's instructions. The same 20 questions were used to find the gaps, so expect less on new ones: 8 of 10 reworded questions got the full answer. Scores can also move by a question between runs.
+
+Known weak spot: asked to keep a card on file today and bill it next month, the bot shows code that also charges the card today. Use a SetupIntent for that.
+
 ### Traces in Langfuse (optional)
 
 With Langfuse keys in `.env`, the bot prints a trace link after every reply. A trace shows the pages searched, each model call with its prompt, tokens and time, and any rejected drafts. Without keys, tracing is off and the bot works the same.
@@ -64,7 +78,7 @@ LANGFUSE_PUBLIC_KEY=pk-lf-...
 LANGFUSE_SECRET_KEY=sk-lf-...
 ```
 
-Each trace also logs the cited page as `source_page`, `source_status`, `source_score` and `source_url`, or `none` when the bot declined to answer. The status is read from ChromaDB. The score is 1 minus the search distance, so higher is a closer match. The `search-docs` step logs the ChromaDB filter and the score of every result.
+Each trace also logs the cited page as `source_page`, `source_status`, `source_score` and `source_url`, or `none` when the bot declined to answer. The status is read from ChromaDB. The score is 1 minus the search distance, so higher is a closer match. Each trace has an `outcome`: `answered`, `missing_docs`, `off_topic` or `no_question`. Filter on `missing_docs` to find questions that need new pages in the library. The `search-docs` step logs the ChromaDB filter and the score of every result.
 
 **[See the recorded evidence](evidence/README.md)**: seven real questions with the source logged for each, how every page was judged, and the timings. `python export_evidence.py` records a new set.
 
@@ -148,7 +162,7 @@ The recorded evidence was made before this change, so its no-answer message has 
 
 ## Why vector search and not keyword search
 
-The design note asked for vector search in the first build. To see whether keyword search would have done just as well, we ran BM25, a standard keyword ranking method, over the same 43 pieces.
+The design note asked for vector search in the first build. To see whether keyword search would have done just as well, we ran BM25, a standard keyword ranking method, over the 43 pieces the library had at the time.
 
 | search | expected page | keyword rank | vector rank |
 |---|---|---|---|

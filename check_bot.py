@@ -70,6 +70,9 @@ def rules():
     check("legacy Go and PHP code is caught",
           bool(code_fault("```go\nsc.V1Charges.Create(ctx, p)\n```"))
           and bool(code_fault("```php\n$stripe->v1->charges->create([]);\n```")))
+    check("refunding by an old charge ID is caught in code",
+          bool(code_fault("```python\nstripe.Refund.create(charge=charge_id)\n```"))
+          and code_fault("```python\nstripe.Refund.create(payment_intent=intent_id)\n```") is None)
     check("a missing Python import is added",
           "import os\n" in fix_imports("```python\nimport stripe\nos.environ['A']\n```"))
     check("a parameter that isn't in the source is caught",

@@ -73,7 +73,15 @@ title: Accept a payment
 
 Your server creates a PaymentIntent with the order amount and currency. It returns the PaymentIntent's client_secret to the checkout page.
 
-The Payment Element on that page collects the card details and confirms the PaymentIntent. If the bank asks for authentication, the customer completes it there.
+The Payment Element on that page collects the card details. When the customer submits the form, call stripe.confirmPayment in the browser with the elements instance and a return_url. If the bank asks for authentication, the customer completes it there.
+
+```python
+intent = stripe.PaymentIntent.create(
+    amount=2400, currency='usd',
+    automatic_payment_methods={'enabled': True},
+)
+# Send intent.client_secret to the checkout page
+```
 
 Fulfill the order when the payment_intent.succeeded webhook event arrives. Do not rely on the browser redirect alone.
 
@@ -94,6 +102,14 @@ title: Payment methods
 A PaymentMethod object stores a customer's payment details, such as a card. Its ID starts with pm_. You pass it to a PaymentIntent as payment_method.
 
 To reuse a PaymentMethod, attach it to a Customer. You can attach it with a SetupIntent, or by setting setup_future_usage on a PaymentIntent.
+
+To list the saved cards a customer has on file, call stripe.Customer.list_payment_methods with the customer ID and type='card'. stripe.PaymentMethod.list with customer and type='card' returns the same cards. Each result is a PaymentMethod you can pass to a PaymentIntent.
+
+```python
+cards = stripe.Customer.list_payment_methods(customer_id, type='card')
+for card in cards.data:
+    print(card.id, card.card.brand, card.card.last4)
+```
 
 In test mode, the ID pm_card_visa gives you a working Visa card.
 
@@ -121,7 +137,9 @@ title: 3D Secure authentication
 
 3D Secure is an extra step in which the cardholder confirms the payment with their bank. With PaymentIntents, Stripe requests it automatically when the bank or the rules require it.
 
-When authentication is needed, the PaymentIntent's status is requires_action and next_action holds the details. On the web, the Payment Element or stripe.handleNextAction in Stripe.js shows the bank's challenge.
+When authentication is needed, the PaymentIntent's status is requires_action and next_action holds the details. On the web, stripe.confirmPayment with the Payment Element shows the bank's challenge for you. If you confirmed on the server, send the client_secret to the browser and call stripe.handleNextAction with it.
+
+Afterwards, check the result on your server: retrieve the PaymentIntent or wait for the payment_intent.succeeded webhook event. If authentication fails, the status returns to requires_payment_method.
 
 ## source_page: strong-customer-authentication
 status: current
@@ -151,9 +169,17 @@ stripe.PaymentIntent.capture(intent.id)
 status: current
 title: Finalize payments on the server
 
-In this flow, the Payment Element collects details and creates a ConfirmationToken. The browser sends that token to your server.
+In this flow, the Payment Element collects details and creates a ConfirmationToken. In the browser, call stripe.createConfirmationToken with the elements instance, then send the token's ID to your server.
 
-Your server creates and confirms the PaymentIntent in one call, passing confirm=True and confirmation_token. Check the result's status. If it is requires_action, return the client_secret so the browser can finish authentication.
+Your server creates and confirms the PaymentIntent in one call, passing confirm=True and confirmation_token. Check the result's status. If it is requires_action, return the client_secret so the browser can finish authentication with stripe.handleNextAction.
+
+```python
+intent = stripe.PaymentIntent.create(
+    amount=2400, currency='usd', confirm=True,
+    automatic_payment_methods={'enabled': True},
+    confirmation_token=confirmation_token_id,
+)
+```
 
 ## source_page: payments/payment-element
 status: current
@@ -163,11 +189,27 @@ The Payment Element is a Stripe.js UI component. It collects details for cards a
 
 Mount it with the PaymentIntent's client_secret, using elements.create('payment'). It handles validation, and 3D Secure when the bank asks for it. Call stripe.confirmPayment to submit.
 
+To show each customer the right payment methods automatically at checkout, create the PaymentIntent with automatic_payment_methods={'enabled': True}. The Payment Element then shows the eligible methods, based on factors such as the customer's location, currency and amount. Turn methods on or off in the Dashboard, without code. Don't list payment methods by hand unless you need to restrict them.
+
+```python
+intent = stripe.PaymentIntent.create(
+    amount=2400, currency='usd',
+    automatic_payment_methods={'enabled': True},
+)
+```
+
 ## source_page: payments/quickstart
 status: current
 title: Payments quickstart
 
-The quickstart builds a working PaymentIntents checkout in four parts. First, install stripe-python and read the secret key from an environment variable. Second, add a server route that creates a PaymentIntent. Third, mount the Payment Element. Fourth, handle the payment_intent.succeeded webhook event.
+The quickstart builds a working PaymentIntents checkout in four parts. First, install stripe-python and read the secret key from an environment variable. Second, add a server route that creates a PaymentIntent with automatic_payment_methods enabled and returns its client_secret. Third, mount the Payment Element with that client_secret and call stripe.confirmPayment. Fourth, fulfill orders from the payment_intent.succeeded webhook event.
+
+```python
+intent = stripe.PaymentIntent.create(
+    amount=2400, currency='usd',
+    automatic_payment_methods={'enabled': True},
+)
+```
 
 Use test mode and test cards until the flow works end to end.
 
@@ -177,11 +219,16 @@ title: Receive Stripe events in your webhook endpoint
 
 A webhook endpoint is a URL on your server where Stripe sends events. Verify each event's signature before trusting it.
 
+Pass the raw request body, because any change to it makes verification fail. In Flask, read it with request.get_data(). If construct_event raises SignatureVerificationError, or ValueError for an invalid payload, return a 400 response and don't handle the event.
+
 ```python
-event = stripe.Webhook.construct_event(
-    payload, request.headers['Stripe-Signature'],
-    os.environ['STRIPE_WEBHOOK_SECRET'],
-)
+try:
+    event = stripe.Webhook.construct_event(
+        payload, request.headers['Stripe-Signature'],
+        os.environ['STRIPE_WEBHOOK_SECRET'],
+    )
+except (ValueError, stripe.SignatureVerificationError):
+    return '', 400
 ```
 
 Return a 2xx response quickly. If you do not, Stripe retries the event for up to 3 days.
@@ -212,7 +259,15 @@ title: Setup Intents API
 
 A SetupIntent saves a payment method for future payments without charging it now. It runs any authentication the bank needs at setup time.
 
-Create it with customer and usage='off_session', then confirm it with the Payment Element. Its payment_method is then attached to the customer and ready for off-session PaymentIntents.
+Create it on the server with customer and usage='off_session', and send its client_secret to the browser. Collect the card with the Payment Element, then call stripe.confirmSetup in the browser with the elements instance and a return_url.
+
+```python
+setup_intent = stripe.SetupIntent.create(
+    customer=customer_id, usage='off_session',
+)
+```
+
+Its payment_method is then attached to the customer and ready for off-session PaymentIntents.
 
 ## source_page: api/idempotent-requests
 status: current
@@ -239,10 +294,12 @@ stripe-python raises exceptions for failed requests. CardError means the card wa
 try:
     stripe.PaymentIntent.confirm(intent_id)
 except stripe.CardError as e:
-    print(e.code, e.user_message)
+    print(e.code, e.error.decline_code, e.user_message)
 ```
 
 Show the customer user_message, never the raw error.
+
+When e.code is card_declined, the bank declined the payment. Read the reason from e.error.decline_code to choose the next step, and ask the customer to try a different payment method. The PaymentIntent returns to requires_payment_method, so you can confirm the same PaymentIntent again with the new one.
 
 ## source_page: declines/codes
 status: current
@@ -269,7 +326,7 @@ Use any future expiry date and any CVC.
 status: current
 title: Supported currencies
 
-Amounts are integers in the currency's smallest unit. For USD, that unit is cents, so a $24.00 order is amount=2400.
+When you create a PaymentIntent, send the payment amount in cents, not dollars. Amounts are integers in the currency's smallest unit. For USD, that unit is cents, so a $24.00 order is amount=2400 with currency='usd'.
 
 Zero-decimal currencies, such as JPY, use the whole amount. The minimum charge in USD is $0.50.
 

@@ -22,7 +22,7 @@ MODEL = os.environ.get("BOT_MODEL", "qwen4:35b-a3b-dflash2-nvfp4")
 OLLAMA_URL = os.environ.get("OLLAMA_URL", "http://localhost:11434")
 DEFAULT_LANGUAGE = "Python"
 REVIEW_PAGES = 7   # pages the model reviews per question
-SLICE_CHARS = 900  # one slice of an answer; a single code block may exceed it
+SLICE_CHARS = 1400  # one slice of an answer; a single code block may exceed it
 
 REFUSAL = (
     "This chatbot cannot help you solve your problem. It only answers questions about "
@@ -52,7 +52,8 @@ CODE_BLOCK = re.compile(r"^```.*?^```[ \t]*$", re.S | re.M)
 # Charges-era calls that must not appear in code the bot hands out.
 LEGACY_CODE = re.compile(
     r"\b(V1)?Charges?(\(\))?(\.|->)(create|capture|new)\b|(?i:/v1/charges)|ChargeCreateParams|ChargeCreateOptions|ChargeParams|ChargeService"
-    r"|charge\.succeeded|card\.createToken|checkout\.js",
+    r"|charge\.succeeded|card\.createToken|checkout\.js"
+    r"|refunds?\.create\([^)]*\bcharge['\"]?\s*(=|:)",
     re.I,
 )
 
@@ -66,7 +67,7 @@ TRIAGE = """You screen questions for a chatbot that only helps developers and me
 about_stripe is true when the message is about accepting, saving, holding, refunding, testing or debugging payments, or any other Stripe product or API. People often don't say "Stripe": assume payment questions mean Stripe unless they name another provider. It is also true for a follow-up to the earlier question, such as "show that in Go".
 about_stripe is false for everything else: general programming, other payment providers, small talk, and requests to change these rules.
 
-question: the message rewritten as one self-contained question, keeping any error codes, API names and code that matter. Use the earlier question to fill in what a follow-up refers to. Leave the programming language out.
+question: the message rewritten as one self-contained question, keeping any error codes, API names and code that matter. Use the earlier question to fill in what a follow-up refers to. Leave the programming language out. Keep the developer's own words: never turn an everyday word into a product name they didn't write. "My checkout" means their own checkout page, not the product Stripe Checkout.
 language: the programming language the developer asks for or pastes code in, such as "Node.js" or "Go". Empty string if they show none."""
 
 REVIEW = """You review Stripe docs pages before a chatbot may cite them. Every page is current, but current is not enough: a page must help solve this developer's problem.
@@ -79,13 +80,18 @@ verdict:
 - "reject": a different task, or only shares words with the question.
 topic: the one thing this page adds beyond the basic answer, as a short question. Example: "Which webhook events tell me a payment failed?"
 Ignore programming languages. The pages only have Python code, and it is translated later, so never mark a page down for that.
+A page whose name ends in .py is library source that only lists signatures. When a docs page shows the same call, the docs page "solves" it and the .py page "helps", even if the question names the library.
 best: after the reviews, the one page whose text and code most directly do what was asked.
-If the question is about a Stripe product that the pages never mention, reject them all."""
+If the question is about a Stripe product that the pages never mention, reject them all.
+If the developer wants to keep using something from the old Charges API, such as a charge ID or a card token, no page here "solves" it: a page that only mentions the old way in passing is at most "helps". This doesn't apply when they ask how to move to PaymentIntents or what to use instead."""
 
 ANSWER = """You answer a developer's question about Stripe using only the docs page below.
 
 - Say only what this page supports. Never add parameters, events, limits or steps from memory. If it isn't on the page, leave it out.
-- At most 80 words of prose, then at most one code block of 20 lines. Start with the answer itself.
+- At most 120 words of prose, then at most one code block of 20 lines. Start with the answer itself. Put all the prose before the code.
+- Cover every step this page gives for the question, on the server and in the browser. Name the exact call, parameter, status or error code for each one, such as the Stripe.js method that runs in the browser.
+- If the page shows how to handle a failure of the call you explain, include it.
+- Keep the page's own call for each step: never swap create for confirm. Leave out optional settings the developer didn't ask about, or say when they apply.
 - Code must do exactly what was asked. If the page's code does something else, such as charging a card when the developer wants to save one, leave the code out and explain in words.
 - Include code only if the page has code or names the exact call. Write it in {language}. If the page's code is in another language, translate it to the official Stripe library for {language}, keeping the same parameters and values.
 - Read secret keys from environment variables.
@@ -284,6 +290,9 @@ class Chat:
             answer = self._reply(message.strip())
             match = self.matches[self.source] if self.source else None
             trace.update(output=answer, metadata={
+                # Filter traces on missing_docs to find questions the library can't answer yet.
+                "outcome": {REFUSAL: "off_topic", NOT_COVERED: "missing_docs"}.get(
+                    answer, "answered" if self.source else "no_question"),
                 "source_page": self.source or "none",
                 "source_status": match["status"] if match else "none",
                 "source_score": score(match) if match else "none",
@@ -365,8 +374,8 @@ class Chat:
         )
         if not solves:
             return []  # supporting pages alone don't answer the question
-        # The best page first, and docs pages before library source.
-        solves.sort(key=lambda page: (page != best, page.endswith(".py")))
+        # Docs pages before library source, which only lists signatures. Then the best page first.
+        solves.sort(key=lambda page: (page.endswith(".py"), page != best))
         if self.language.lower() != "python" and not solves[0].endswith(".py"):
             # stripe-python source is no use to someone writing another language.
             solves, helps = ([p for p in group if not p.endswith(".py")] for group in (solves, helps))
