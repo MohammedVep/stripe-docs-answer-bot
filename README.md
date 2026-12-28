@@ -56,6 +56,15 @@ Code is written in the language the developer asks for, and Python otherwise. `s
 
 ### Launch question accuracy
 
+**Decision (2026-12-28): no-go for merchants yet.** The bot scores 20/20 on the launch questions and 8 of 10 on reworded ones, but one of those two misses can cost a shop's customer money. Asked to keep a card on file today and bill it next month, the bot says the card won't be charged yet, then gives code that charges it today instead of using a SetupIntent. A candle shop could copy that on day one.
+
+It becomes a go when:
+
+1. Question R03 passes `python check_launch.py R03` five times in a row, and a full run still scores 20/20.
+2. A reviewer who didn't make the fix reads the replies and signs it off.
+
+This decision covers answer quality only. The bot also needs somewhere to run before merchants can use it.
+
 On 2026-12-28 the bot was asked 20 launch questions with known right answers. An answer is correct when its first reply has the key call and settings.
 
 | | before | after |
@@ -66,7 +75,24 @@ On 2026-12-28 the bot was asked 20 launch questions with known right answers. An
 
 The fixes added missing steps to 10 current pages, checked against the live Stripe docs, and tightened the bot's instructions. The same 20 questions were used to find the gaps, so expect less on new ones: 8 of 10 reworded questions got the full answer. Scores can also move by a question between runs.
 
-Known weak spot: asked to keep a card on file today and bill it next month, the bot shows code that also charges the card today. Use a SetupIntent for that.
+#### How the launch check works
+
+```sh
+python check_launch.py            # all 30 questions, about 6 minutes
+python check_launch.py Q02 R03    # only these
+```
+
+It needs Ollama, plus Langfuse with its keys in `.env`. Without Langfuse, no question counts as traced and the check fails.
+
+1. **Load.** It reads `launch_questions.csv`: the 20 launch questions (`Q01` to `Q20`) and 10 reworded ones (`R02` to `R20`). Each row has the known right answer, the pages we expect, and `must_include`, the key call and settings a reply needs. It stops if a question is missing.
+2. **Ask.** Each question goes to the bot in a new chat. Only the first reply counts, not what follows `continue`. If the bot fails on a question, it still gets a row, marked not correct.
+3. **Score.** A reply is correct when it has every `must_include` item. Items are separated by `;`, and `|` means either one will do. The source line under a reply doesn't count towards the score.
+4. **Check the trace.** It reads each trace back from Langfuse. Traced means the trace arrived and has a source page and status. Outdated means the cited page, or any page the search returned, is tagged `older`. An outdated answer can't be correct.
+5. **Report.** It prints the totals and saves every reply in [`evidence/launch-check.md`](evidence/launch-check.md). It exits with 1 unless the launch questions are all correct and traced, with none outdated. The reworded score is printed but doesn't change that.
+
+**Where the numbers come from.** The "before" score was marked by hand, by reading each reply. The "after" score comes from the script. Its scoring agreed with all 100 replies marked by hand, but the `must_include` items were written after those replies had been read, so this isn't an independent test.
+
+**What the script can't see.** It checks that the right items are there, not that everything else in the reply is right. Read the replies before signing off. For example, earlier replies to Q03 and Q04 passed with a small mistake in the extra detail.
 
 ### Traces in Langfuse (optional)
 
