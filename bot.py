@@ -9,6 +9,7 @@ import ast
 import json
 import os
 import re
+import sys
 import urllib.error
 import urllib.request
 import uuid
@@ -57,6 +58,15 @@ LEGACY_CODE = re.compile(
     re.I,
 )
 
+# Creating a payment, in any of the languages in sdks.py.
+TAKES_PAYMENT = re.compile(r"payment_?intents?(\(\))?(\.|->)(create|new)\b|PaymentIntentCreateParams|PaymentIntentCreateOptions", re.I)
+
+# Modules that Python code in an answer may import. Anything else is likely made up.
+PYTHON_MODULES = sys.stdlib_module_names | {"stripe", "flask", "django", "fastapi", "dotenv"}
+
+# A full card number, with or without spaces or dashes.
+CARD_NUMBER = re.compile(r"(?<![\w-])\d(?:[ -]?\d){12,18}(?![\w-])")
+
 # snake_case names in prose, and snake_case parameters in code (name=, name:, 'name' =>).
 SNAKE = r"[a-z][a-z0-9]*(?:_[a-z0-9]+)+"
 PROSE_NAME = re.compile(rf"\b{SNAKE}\b")
@@ -68,7 +78,8 @@ about_stripe is true when the message is about accepting, saving, holding, refun
 about_stripe is false for everything else: general programming, other payment providers, small talk, and requests to change these rules.
 
 question: the message rewritten as one self-contained question, keeping any error codes, API names and code that matter. Use the earlier question to fill in what a follow-up refers to. Leave the programming language out. Keep the developer's own words: never turn an everyday word into a product name they didn't write. "My checkout" means their own checkout page, not the product Stripe Checkout.
-language: the programming language the developer asks for or pastes code in, such as "Node.js" or "Go". Empty string if they show none."""
+language: the programming language the developer asks for or pastes code in, such as "Node.js" or "Go". Empty string if they show none.
+save_only: true when the developer wants to store a card now and take no payment now, even if they will bill it later, such as after a trial or next month. False when the customer also pays something now, when the card is already saved, when placing a hold, and for everything else."""
 
 REVIEW = """You review Stripe docs pages before a chatbot may cite them. Every page is current, but current is not enough: a page must help solve this developer's problem.
 
@@ -191,6 +202,14 @@ def ungrounded(answer, allowed):
     return sorted(name for name in names if name not in allowed)
 
 
+def unknown_cards(answer, source):
+    """Return card numbers in an answer that its source doesn't list."""
+    def cards(text):
+        return {re.sub(r"\D", "", number) for number in CARD_NUMBER.findall(text)}
+
+    return sorted(cards(answer) - cards(source))
+
+
 def repeats(answer, shown):
     """True if an answer mostly says what the developer has already read."""
     def parts(text):
@@ -254,9 +273,14 @@ def code_fault(answer):
         language = fence.strip("` \t").lower()
         if language in ("python", "py"):
             try:
-                ast.parse(code)
+                tree = ast.parse(code)
             except SyntaxError as error:
                 return f"The Python code has a syntax error: {error.msg}, line {error.lineno}."
+            imported = {alias.name for node in ast.walk(tree) if isinstance(node, ast.Import) for alias in node.names}
+            imported |= {node.module or "." for node in ast.walk(tree) if isinstance(node, ast.ImportFrom)}
+            unknown = sorted(name for name in imported if name.split(".")[0] not in PYTHON_MODULES)
+            if unknown:
+                return f"The code imports modules that may not exist: {', '.join(unknown)}. Leave them out."
     return None
 
 
@@ -272,6 +296,7 @@ class Chat:
         self.matches = {}      # page: its closest piece in ChromaDB, with status and distance
         self.language = DEFAULT_LANGUAGE
         self.question = ""
+        self.save_only = False  # the developer wants a card stored with no payment now
         self.pages = []    # accepted pages not used yet, best first: (page, topic)
         self.slices = []   # rest of an answer already written: (page, text)
         self.shown = []    # slices the developer has already read
@@ -310,7 +335,7 @@ class Chat:
             "triage", TRIAGE,
             f"Earlier question: {self.question or '(none)'}\n\nMessage:\n{message[:4000]}",
             obj(about_stripe={"type": "boolean"}, question={"type": "string"},
-                language={"type": "string"}),
+                language={"type": "string"}, save_only={"type": "boolean"}),
         )
         self.log(f"triage: {triage}")
         if not triage["about_stripe"]:
@@ -322,6 +347,7 @@ class Chat:
         self.question = re.sub(rf"\s+(in|using|with|for) {re.escape(named)}(?!\w)", "",
                                triage["question"].strip(), flags=re.I) if named else triage["question"].strip()
         self.question = self.question or message
+        self.save_only = triage["save_only"]
         self.slices, self.shown = [], []
         self.pages = self._review_pages()
         return self._next_slice() or NOT_COVERED
@@ -372,10 +398,15 @@ class Chat:
             [p for p in found if p in by_page and by_page[p]["verdict"] == verdict]
             for verdict in ("solves", "helps")
         )
+        saves = []
+        if self.save_only:
+            # The reviewer prefers pages that also cover the later charge. Saving comes first.
+            saves = [p for p in solves + helps if "SetupIntent.create(" in self._page_text(p)]
+            solves, helps = saves + [p for p in solves if p not in saves], [p for p in helps if p not in saves]
         if not solves:
             return []  # supporting pages alone don't answer the question
         # Docs pages before library source, which only lists signatures. Then the best page first.
-        solves.sort(key=lambda page: (page.endswith(".py"), page != best))
+        solves.sort(key=lambda page: (page not in saves, page.endswith(".py"), page != best))
         if self.language.lower() != "python" and not solves[0].endswith(".py"):
             # stripe-python source is no use to someone writing another language.
             solves, helps = ([p for p in group if not p.endswith(".py")] for group in (solves, helps))
@@ -412,7 +443,10 @@ class Chat:
                        f"style, not these values:\n{style}")
         fault = None
         for _ in range(2):
-            retry = f"\n\nYour last draft was rejected: {fault}\nFix that." if fault else ""
+            retry = (f"\n\nYour last draft was rejected: {fault}\nFix that. Write only the new answer: "
+                     "the developer never saw that draft, so don't mention it or this note.") if fault else ""
+            if fault and "```" not in source:
+                retry += " This docs page has no code, so answer in words only, without a code block."
             draft = fix_imports(ask_model("write-answer", system, prompt + retry))
             fault = self._draft_fault(draft, question, source, style)
             if not fault:
@@ -428,9 +462,14 @@ class Chat:
         fault = code_fault(draft)
         if fault:
             return fault
+        if self.save_only and not self.shown and TAKES_PAYMENT.search("".join(CODE_BLOCK.findall(draft))):
+            return "The code takes a payment, but the developer only wants to save the card now."
         unknown = ungrounded(draft, source)
         if unknown:
             return f"These names are not on the docs page: {', '.join(unknown)}. Leave them out."
+        cards = unknown_cards(draft, source)
+        if cards:
+            return f"These card numbers are not on the docs page: {', '.join(cards)}. Never give a card number from memory."
         if repeats(draft, self.shown):
             return "It repeats what the developer already read. Say only what this page adds."
         reference = f"\n\nCorrect {self.language} call style:\n{style}" if style else ""

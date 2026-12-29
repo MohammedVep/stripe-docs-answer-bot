@@ -13,7 +13,7 @@ from concurrent.futures import ThreadPoolExecutor
 
 from bot import (
     CODE_BLOCK, CONTINUE, CONTINUE_WORDS, NO_MORE, NOT_COVERED, NOTHING_YET, REFUSAL,
-    SLICE_CHARS, Chat, code_fault, fix_imports, page_url, repeats, split_slices, ungrounded,
+    SLICE_CHARS, Chat, code_fault, fix_imports, page_url, repeats, split_slices, ungrounded, unknown_cards,
 )
 from library import SOURCE_FILE, open_collection, parse_manifest, parse_sources, search
 
@@ -67,6 +67,10 @@ def rules():
     check("legacy Node code is caught", bool(code_fault("```js\nstripe.charges.create({})\n```")))
     check("current code is allowed",
           code_fault("```python\nimport stripe\nstripe.PaymentIntent.create(amount=1)\n```") is None)
+    check("a made-up Python module is caught",
+          "webhook" in (code_fault("```python\nimport webhook\nwebhook.handler()\n```") or ""))
+    check("real Python modules are allowed",
+          code_fault("```python\nimport os\nimport stripe\nfrom flask import Flask, request\n```") is None)
     check("legacy Go and PHP code is caught",
           bool(code_fault("```go\nsc.V1Charges.Create(ctx, p)\n```"))
           and bool(code_fault("```php\n$stripe->v1->charges->create([]);\n```")))
@@ -77,6 +81,11 @@ def rules():
           "import os\n" in fix_imports("```python\nimport stripe\nos.environ['A']\n```"))
     check("a parameter that isn't in the source is caught",
           ungrounded("```python\nf(capture_method='manual', made_up=1)\n```", "capture_method") == ["made_up"])
+    page = "- 4000 0000 0000 9995: declines with insufficient_funds."
+    check("a card number that isn't in the source is caught",
+          unknown_cards("Use `4000000000000999`.", page) == ["4000000000000999"])
+    check("a card number from the source is allowed, however it is spaced",
+          not unknown_cards("Use 4000000000009995, 4000 0000 0000 9995 or '4000-0000-0000-9995'.", page))
     text = "Create a PaymentIntent on your server and return its secret to the page."
     check("a repeated answer is caught", repeats(text, [text]) and not repeats("Listen for refunds.", [text]))
     go = '```go\nimport (\n\t"context"\n\t"os"\n)\nsc := stripe.NewClient(os.Getenv("A"))\n```'

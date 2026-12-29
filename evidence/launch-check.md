@@ -3,40 +3,51 @@
 Written by `check_launch.py` on 2026-12-28, using `qwen4:35b-a3b-dflash2-nvfp4`.
 
 - launch: correct 20/20, outdated 0/20, traced 20/20
-- reworded: correct 8/10, outdated 0/10, traced 10/10
+- reworded: correct 10/10, outdated 0/10, traced 10/10
+- held-out: correct 9/10, outdated 0/10, traced 10/10
 
 | # | correct | outdated | traced | source | missing | trace |
 |---|---|---|---|---|---|---|
-| Q01 | yes | no | yes | payments/save-and-reuse |  | `0815b1ee` |
-| Q02 | yes | no | yes | payments/accept-a-payment |  | `bab20b22` |
-| Q03 | yes | no | yes | payments/setup-intents |  | `8853e059` |
-| Q04 | yes | no | yes | payments/3d-secure |  | `caed8e4f` |
-| Q05 | yes | no | yes | payments/place-a-hold-on-a-payment-method |  | `6621f822` |
-| Q06 | yes | no | yes | refunds |  | `7abd2eab` |
-| Q07 | yes | no | yes | payments/handling-payment-events |  | `571e4505` |
-| Q08 | yes | no | yes | webhooks |  | `a557d648` |
-| Q09 | yes | no | yes | testing |  | `d337c7da` |
-| Q10 | yes | no | yes | api/idempotent-requests |  | `825154ed` |
-| Q11 | yes | no | yes | error-handling |  | `0171ac97` |
-| Q12 | yes | no | yes | payments/currencies |  | `8f1fa643` |
-| Q13 | yes | no | yes | payments/payment-intents/migration |  | `5e0ec24b` |
-| Q14 | yes | no | yes | payments/payment-intents/lifecycle |  | `c9932948` |
-| Q15 | yes | no | yes | payments/finalize-payments-on-the-server |  | `99aec07f` |
-| Q16 | yes | no | yes | api/payment-intents/confirm |  | `eb24f283` |
-| Q17 | yes | no | yes | payments/payment-methods |  | `74618eef` |
-| Q18 | yes | no | yes | payments/quickstart |  | `2f93a55d` |
-| Q19 | yes | no | yes | payments/3d-secure |  | `0143b181` |
-| Q20 | yes | no | yes | payments/payment-element |  | `e2e247d8` |
-| R02 | yes | no | yes | payments/accept-a-payment |  | `1aa1ff1f` |
-| R03 | no | no | yes | payments/save-and-reuse | `SetupIntent\.create`, `confirmSetup` | `2aff9108` |
-| R08 | yes | no | yes | webhooks |  | `6c11d362` |
-| R11 | yes | no | yes | error-handling |  | `2c46c7fd` |
-| R12 | yes | no | yes | payments/currencies |  | `f5895a30` |
-| R15 | yes | no | yes | payments/finalize-payments-on-the-server |  | `72c04258` |
-| R17 | yes | no | yes | payments/payment-methods |  | `339af94c` |
-| R18 | no | no | yes | payments/quickstart | `payment_intent\.succeeded` | `420d072c` |
-| R19 | yes | no | yes | payments/3d-secure |  | `ef55513b` |
-| R20 | yes | no | yes | payments/payment-element |  | `aba899ce` |
+| Q01 | yes | no | yes | payments/save-and-reuse |  | `49b7031d` |
+| Q02 | yes | no | yes | payments/accept-a-payment |  | `77e15aa7` |
+| Q03 | yes | no | yes | payments/setup-intents |  | `b0ee1210` |
+| Q04 | yes | no | yes | payments/3d-secure |  | `27b27b97` |
+| Q05 | yes | no | yes | payments/place-a-hold-on-a-payment-method |  | `b30559ae` |
+| Q06 | yes | no | yes | refunds |  | `49f594dd` |
+| Q07 | yes | no | yes | payments/handling-payment-events |  | `c95a38ae` |
+| Q08 | yes | no | yes | webhooks |  | `13eab95f` |
+| Q09 | yes | no | yes | testing |  | `d02f4687` |
+| Q10 | yes | no | yes | api/idempotent-requests |  | `fc353143` |
+| Q11 | yes | no | yes | error-handling |  | `df1013ef` |
+| Q12 | yes | no | yes | payments/currencies |  | `773af664` |
+| Q13 | yes | no | yes | payments/payment-intents/migration |  | `9e73a35d` |
+| Q14 | yes | no | yes | payments/payment-intents/lifecycle |  | `ae474b1b` |
+| Q15 | yes | no | yes | payments/finalize-payments-on-the-server |  | `041dbed9` |
+| Q16 | yes | no | yes | api/payment-intents/confirm |  | `4c61c735` |
+| Q17 | yes | no | yes | payments/payment-methods |  | `e90f37d2` |
+| Q18 | yes | no | yes | payments/quickstart |  | `6ba7968c` |
+| Q19 | yes | no | yes | payments/3d-secure |  | `7250e84f` |
+| Q20 | yes | no | yes | payments/payment-element |  | `3d95ebb1` |
+| R02 | yes | no | yes | payments/accept-a-payment |  | `412ba315` |
+| R03 | yes | no | yes | payments/setup-intents |  | `78799e13` |
+| R08 | yes | no | yes | webhooks |  | `c91178d6` |
+| R11 | yes | no | yes | error-handling |  | `d2af3d21` |
+| R12 | yes | no | yes | payments/currencies |  | `e6ba906f` |
+| R15 | yes | no | yes | payments/finalize-payments-on-the-server |  | `d037fd09` |
+| R17 | yes | no | yes | payments/payment-methods |  | `28ef52b7` |
+| R18 | yes | no | yes | payments/quickstart |  | `e8ae229f` |
+| R19 | yes | no | yes | payments/3d-secure |  | `d1b4d126` |
+| R20 | yes | no | yes | payments/payment-element |  | `a3f46dc5` |
+| H01 | yes | no | yes | payments/save-and-reuse |  | `40f216db` |
+| H02 | yes | no | yes | payments/save-and-reuse |  | `aa36dc8a` |
+| H03 | yes | no | yes | payments/place-a-hold-on-a-payment-method |  | `c87da117` |
+| H04 | yes | no | yes | payments/place-a-hold-on-a-payment-method |  | `9bc89cf1` |
+| H05 | yes | no | yes | payments/currencies |  | `7b1cd10f` |
+| H06 | yes | no | yes | webhooks |  | `cc78134f` |
+| H07 | yes | no | yes | refunds |  | `5f943c18` |
+| H08 | yes | no | yes | testing |  | `9dfdd6e9` |
+| H09 | yes | no | yes | payments/handling-payment-events |  | `75d8c65c` |
+| H10 | no | no | yes | none | `PaymentMethod\.detach` | `ef32aefd` |
 
 ## Q01. How do I charge a customer's saved card from my Python server?
 
@@ -66,11 +77,7 @@ Type continue for the next part.
 Your server creates a `PaymentIntent` with the order amount and currency, then sends the `client_secret` to the checkout page. The Payment Element on that page collects card details. When the customer submits, call `stripe.confirmPayment` in the browser with the elements instance and a `return_url`. If the bank requires authentication, the customer completes it there. Fulfill the order only when the `payment_intent.succeeded` webhook event arrives—do not rely on the browser redirect alone.
 
 ```python
-import os
 import stripe
-
-stripe.api_key = os.environ["STRIPE_SECRET_KEY"]
-
 intent = stripe.PaymentIntent.create(
     amount=2400,
     currency="usd",
@@ -86,35 +93,23 @@ Type continue for the next part.
 
 ## Q03. How can I save a customer's card for later without charging them right now?
 
-Use a **SetupIntent** to save a card without charging. Create it on the server with the customer and `usage='off_session'`, then send its `client_secret` to the browser. In the browser, collect the card with the Payment Element and call `stripe.confirmSetup` with the elements instance and a `return_url`. The payment method is then attached to the customer and ready for off-session PaymentIntents.
+Use a **SetupIntent** to save a card without charging. Create it on the server with the customer and `usage='off_session'`, then send its `client_secret` to the browser. In the browser, collect card details with the Payment Element and call `stripe.confirmSetup` with the elements instance and a `return_url`. The payment method is then attached to the customer and ready for future off-session PaymentIntents.
 
 ```python
-import os
 import stripe
+import os
 
 stripe.api_key = os.environ["STRIPE_SECRET_KEY"]
 
 setup_intent = stripe.SetupIntent.create(
     customer=customer_id,
-    usage="off_session",
+    usage='off_session',
 )
 
 # Send setup_intent.client_secret to the browser
 ```
 
-In the browser, after collecting card details with the Payment Element:
-
-```javascript
-stripe.confirmSetup({
-  elements: elements,
-  clientSecret: clientSecret,
-  confirmParams: {
-    return_url: "https://example.com/thank-you",
-  },
-});
-```
-
-The `payment_method` on the confirmed SetupIntent is automatically attached to the customer for future off-session charges.
+In the browser, after collecting card details with the Payment Element, call `stripe.confirmSetup` with the elements instance and a `return_url`. If the bank requires additional authentication, the SetupIntent handles it at setup time.
 
 Source: payments/setup-intents (status: current)
 https://docs.stripe.com/payments/setup-intents
@@ -123,11 +118,11 @@ Type continue for the next part.
 
 ## Q04. How do I handle 3D Secure and Strong Customer Authentication for European cards?
 
-Stripe handles 3D Secure automatically when the bank or rules require it. The PaymentIntent's status becomes `requires_action` and `next_action` holds the details.
+3D Secure is handled automatically by Stripe when the bank or regulations require it. When authentication is needed, the PaymentIntent's status becomes `requires_action` and `next_action` holds the details.
 
-**In the browser**, use `stripe.confirmPayment` with the Payment Element — it shows the bank's challenge for you. If you confirmed on the server, send the `client_secret` to the browser and call `stripe.handleNextAction` with it.
+**In the browser**, use `stripe.confirmPayment` with the Payment Element — it shows the bank's challenge automatically. If you confirmed on the server first, send the `client_secret` to the browser and call `stripe.handleNextAction` with it.
 
-**On the server**, after authentication, retrieve the PaymentIntent or wait for the `payment_intent.succeeded` webhook event. If authentication fails, the status returns to `requires_payment_method`.
+**On the server**, after the challenge completes, retrieve the PaymentIntent or wait for the `payment_intent.succeeded` webhook event to confirm the result. If authentication fails, the status returns to `requires_payment_method`.
 
 ```python
 import stripe
@@ -142,9 +137,9 @@ payment_intent = stripe.PaymentIntent.retrieve(
 )
 
 if payment_intent.status == "succeeded":
-    print("Payment succeeded")
+    print("Payment succeeded.")
 elif payment_intent.status == "requires_payment_method":
-    print("Authentication failed, retry with a different payment method")
+    print("Authentication failed. Ask the customer to try another payment method.")
 ```
 
 Source: payments/3d-secure (status: current)
@@ -154,11 +149,12 @@ Type continue for the next part.
 
 ## Q05. Can I place a hold on a card now and capture the payment after I ship?
 
-Yes. Create a `PaymentIntent` with `capture_method='manual'` and `confirm=True`. Once confirmed, its status becomes `requires_capture`. This authorizes the card without collecting funds.
+Yes. Create a `PaymentIntent` with `capture_method='manual'` and confirm it. Once confirmed, its status becomes `requires_capture`. When you're ready to collect the funds (e.g., after shipping), call `stripe.PaymentIntent.capture`.
 
-When you're ready to collect (e.g., after shipping), call `stripe.PaymentIntent.capture` with the intent's ID. You can also pass `amount_to_capture` to collect less than the originally authorized amount.
+A few details:
 
-Note that card holds typically last 7 days, so you should capture within that window.
+- Card holds typically last **7 days**, so you must capture within that window.
+- You can capture **less** than the originally authorized amount by passing `amount_to_capture`.
 
 ```python
 import os
@@ -174,13 +170,10 @@ intent = stripe.PaymentIntent.create(
     capture_method="manual",
     confirm=True,
 )
-# intent.status == "requires_capture"
+# Status is now 'requires_capture'
 
 # Capture when you ship
-stripe.PaymentIntent.capture(
-    intent.id,
-    # amount_to_capture=2400,  # optional: capture less than authorized
-)
+stripe.PaymentIntent.capture(intent.id)
 ```
 
 Source: payments/place-a-hold-on-a-payment-method (status: current)
@@ -190,7 +183,7 @@ Type continue for the next part.
 
 ## Q06. How do I refund an order a customer cancelled?
 
-To refund a cancelled order, call `stripe.Refund.create` with the PaymentIntent ID of the original payment. Omit the `amount` parameter for a full refund, or set it in cents for a partial refund. You can issue multiple partial refunds until the full amount is refunded. Refunds take 5–10 business days to reach the customer.
+To refund a cancelled order, pass the PaymentIntent ID to `stripe.Refund.create`. Omit the `amount` parameter for a full refund, or set `amount` in cents for a partial refund. You can issue several partial refunds until the whole amount is refunded. Refunds take 5–10 business days to reach the customer.
 
 ```python
 import os
@@ -212,11 +205,11 @@ Type continue for the next part.
 
 ## Q07. How does my server know for sure that a customer's payment actually succeeded?
 
-Your server confirms payment success by listening for the `payment_intent.succeeded` event. This is the definitive signal that a customer's payment went through. If the payment fails, you receive `payment_intent.payment_failed`, which you can use to notify the customer and request a different payment method.
+Your server confirms payment success by listening for the `payment_intent.succeeded` event. When this event arrives, you can fulfill the order. If the event is `payment_intent.payment_failed`, you should notify the customer and ask for another payment method.
 
-For held payments, `payment_intent.amount_capturable_updated` indicates the payment is ready to capture.
+For held payments, `payment_intent.amount_capturable_updated` signals that the payment is ready to capture.
 
-Your event handler must be **idempotent** so that a repeated event does not fulfill an order twice.
+Your event handler must be idempotent so that a repeated event does not fulfill an order twice.
 
 ```python
 import os
@@ -224,7 +217,7 @@ import stripe
 
 stripe.api_key = os.environ["STRIPE_SECRET_KEY"]
 
-def handle_webhook(event):
+def handle_event(event):
     if event["type"] == "payment_intent.succeeded":
         # Fulfill the order (ensure idempotency)
         pass
@@ -243,7 +236,7 @@ Type continue for the next part.
 
 ## Q08. How do I verify a Stripe webhook signature in my Python Flask endpoint?
 
-To verify a Stripe webhook signature in a Flask endpoint, read the raw request body with `request.get_data()` and pass it along with the `Stripe-Signature` header to `stripe.Webhook.construct_event`. If the signature is invalid, a `SignatureVerificationError` is raised; if the payload is malformed, a `ValueError` is raised. Catch both and return a 400 response without processing the event.
+To verify a Stripe webhook signature in a Flask endpoint, read the raw request body with `request.get_data()` and pass it along with the `Stripe-Signature` header and your webhook secret to `stripe.Webhook.construct_event`. If the signature is invalid, it raises `stripe.SignatureVerificationError`; if the payload is malformed, it raises `ValueError`. Catch both and return a 400 response without processing the event. On success, return a 2xx response quickly—otherwise Stripe retries for up to 3 days.
 
 ```python
 import os
@@ -264,12 +257,9 @@ def handle_webhook():
     except (ValueError, stripe.SignatureVerificationError):
         return "", 400
 
-    # Process the event here
-
+    # Handle the verified event here
     return "", 200
 ```
-
-Return a 2xx response quickly. If you don't, Stripe retries the event for up to 3 days.
 
 Source: webhooks (status: current)
 https://docs.stripe.com/webhooks
@@ -287,7 +277,7 @@ Type continue for the next part.
 
 ## Q10. How do I retry a payment request after a timeout without charging the customer twice?
 
-To safely retry a payment request after a timeout, use an **idempotency key**. Pass a unique key (such as the order ID) with each `create` call. If the same key is sent again, Stripe returns the original result instead of creating a duplicate payment. Keys are retained for at least 24 hours.
+To safely retry a payment request after a timeout, use an idempotency key. Pass a unique key (such as an order ID) with each `create` call. If the original request timed out but actually succeeded, Stripe returns the same result instead of creating a duplicate payment. Keys are retained for at least 24 hours.
 
 ```python
 import os
@@ -302,7 +292,7 @@ payment_intent = stripe.PaymentIntent.create(
 )
 ```
 
-On retry after a timeout, call `stripe.PaymentIntent.create` again with the same `idempotency_key`. Stripe recognizes the key and returns the existing PaymentIntent rather than charging the customer a second time.
+Use the same `idempotency_key` value on every retry of that request. If the first attempt went through, the retry returns the existing `PaymentIntent` rather than charging the customer again.
 
 Source: api/idempotent-requests (status: current)
 https://docs.stripe.com/api/idempotent_requests
@@ -311,7 +301,7 @@ Type continue for the next part.
 
 ## Q11. My payment failed with a card_declined error. What should I show the customer?
 
-When you receive a `card_declined` error, show the customer the `user_message` from the exception—never the raw error. The bank declined the payment. Read `e.error.decline_code` to understand the reason and guide the customer to try a different payment method. The PaymentIntent returns to `requires_payment_method`, so you can confirm the same PaymentIntent again with a new payment method.
+When a `stripe.CardError` is raised with `e.code` equal to `card_declined`, the bank declined the payment. Show the customer the `e.user_message` — never the raw error. Read `e.error.decline_code` to understand the specific reason and choose an appropriate next step. Ask the customer to try a different payment method. The PaymentIntent returns to `requires_payment_method` status, so you can confirm the same PaymentIntent again with the new payment method.
 
 ```python
 import stripe
@@ -320,9 +310,10 @@ try:
 except stripe.CardError as e:
     if e.code == "card_declined":
         decline_reason = e.error.decline_code
+        # Use decline_reason to guide the customer
         show_to_customer(e.user_message)
-        # PaymentIntent is back in requires_payment_method
-        # Ask customer for a new payment method and confirm again
+        # PaymentIntent is back to requires_payment_method
+        # Confirm again with a different payment method
 ```
 
 Source: error-handling (status: current)
@@ -355,21 +346,13 @@ Type continue for the next part.
 
 ## Q13. We still call stripe.Charge.create with tokens. How do we move to the current payment flow?
 
-Replace `stripe.Charge.create` with `stripe.PaymentIntent.create`. Change `source` to `payment_method`. If you used `capture=False`, switch to `capture_method='manual'`. For refunds, change `Refund.create(charge=...)` to `Refund.create(payment_intent=...)`. On the frontend, replace Stripe.js v2 tokens with the Payment Element and replace `charge.succeeded` handlers with `payment_intent.succeeded`.
+To move from the old Charges API to the current flow, make these changes:
 
-```python
-import os
-import stripe
+**Server side:** Replace `stripe.Charge.create` with `stripe.PaymentIntent.create`. Change the `source` parameter to `payment_method`. If you were using `capture=False`, switch to `capture_method='manual'`. For refunds, change `Refund.create(charge=...)` to `Refund.create(payment_intent=...)`.
 
-stripe.api_key = os.environ["STRIPE_SECRET_KEY"]
+**Browser side:** Replace Stripe.js v2 tokens with the Payment Element. Replace any `charge.succeeded` handlers with `payment_intent.succeeded`.
 
-payment_intent = stripe.PaymentIntent.create(
-    amount=2000,
-    currency="usd",
-    payment_method="pm_card_visa",
-    confirm=True,
-)
-```
+These are the core mappings. The PaymentIntents flow is required for SCA (Strong Customer Authentication) compliance, which the older Charges flow does not handle.
 
 Source: payments/payment-intents/migration (status: current)
 https://docs.stripe.com/payments/payment-intents/migration
@@ -397,7 +380,7 @@ Type continue for the next part.
 
 ## Q15. How do I finalize payments on my own server instead of confirming in the browser?
 
-In the browser, call `stripe.createConfirmationToken` with your Payment Element instance, then send the resulting token's ID to your server. On the server, create and confirm the PaymentIntent in a single call by passing `confirm=True` and the `confirmation_token`. Check the returned intent's `status`. If it is `requires_action`, return the `client_secret` to the browser so it can complete authentication with `stripe.handleNextAction`.
+In the browser, call `stripe.createConfirmationToken` with your Payment Element instance, then send the resulting token's ID to your server. On the server, create and confirm the PaymentIntent in a single call by passing `confirm=True` and the `confirmation_token`. Check the returned intent's `status`. If it is `requires_action`, return the `client_secret` to the browser so it can finish authentication with `stripe.handleNextAction`.
 
 ```python
 import os
@@ -572,18 +555,13 @@ Type continue for the next part.
 
 ## R02. A shopper is buying one thing on my site. How do I take their card?
 
-Your server creates a PaymentIntent with the order amount and currency, then returns the `client_secret` to the checkout page. The Payment Element on that page collects card details. When the customer submits, call `stripe.confirmPayment` in the browser with the elements instance and a `return_url`. If the bank requires authentication, the customer completes it there. Fulfill the order only when the `payment_intent.succeeded` webhook event arrives—do not rely on the browser redirect alone.
+Your server creates a PaymentIntent with the order amount and currency, then returns the PaymentIntent's `client_secret` to the checkout page. The Payment Element on that page collects card details. When the customer submits the form, call `stripe.confirmPayment` in the browser with the elements instance and a `return_url`. If the bank requires authentication, the customer completes it there. Fulfill the order when the `payment_intent.succeeded` webhook event arrives—do not rely on the browser redirect alone.
 
 ```python
 import stripe
-import os
-
-stripe.api_key = os.environ["STRIPE_SECRET_KEY"]
-
 intent = stripe.PaymentIntent.create(
-    amount=2400,
-    currency="usd",
-    automatic_payment_methods={"enabled": True},
+    amount=2400, currency='usd',
+    automatic_payment_methods={'enabled': True},
 )
 # Send intent.client_secret to the checkout page
 ```
@@ -595,37 +573,20 @@ Type continue for the next part.
 
 ## R03. I want to keep a client's card on file today but bill them next month
 
-To save a card and charge later, set `setup_future_usage='off_session'` when creating the initial PaymentIntent. This stores the payment method on the customer without charging immediately.
-
-When you're ready to charge next month, create a new PaymentIntent with the saved `payment_method`, setting `off_session=True` and `confirm=True`.
-
-If the bank requires additional authentication at that point, Stripe raises a `CardError` with code `authentication_required`. In that case, bring the customer back on-session to complete the payment.
+Create a **SetupIntent** on the server with the customer and `usage='off_session'`, then send its `client_secret` to the browser. In the browser, collect the card with the Payment Element and call `stripe.confirmSetup` with the elements instance and a `return_url`. The payment method is then attached to the customer and ready for off-session PaymentIntents next month.
 
 ```python
 import stripe
-# Save the card during a first payment
-intent = stripe.PaymentIntent.create(
-    amount=2400,
-    currency='usd',
+setup_intent = stripe.SetupIntent.create(
     customer=customer_id,
-    payment_method=pm_id,
-    setup_future_usage='off_session',
-    confirm=True,
-)
-
-# Charge the saved card next month (off-session)
-intent = stripe.PaymentIntent.create(
-    amount=2400,
-    currency='usd',
-    customer=customer_id,
-    payment_method=pm_id,
-    off_session=True,
-    confirm=True,
+    usage='off_session',
 )
 ```
 
-Source: payments/save-and-reuse (status: current)
-https://docs.stripe.com/payments/save-and-reuse
+The `client_secret` from this intent is sent to the browser, where the Payment Element collects card details and `stripe.confirmSetup` runs any required bank authentication. Once confirmed, the payment method is attached to the customer. To bill next month, create an off-session PaymentIntent using that customer and the saved payment method.
+
+Source: payments/setup-intents (status: current)
+https://docs.stripe.com/payments/setup-intents
 
 Type continue for the next part.
 
@@ -659,24 +620,23 @@ Type continue for the next part.
 
 ## R11. A buyer's bank said no to their card. What do I tell them?
 
-When the bank declines a card payment, Stripe raises a `stripe.CardError` with `e.code` set to `card_declined`. Tell the customer to try a different payment method. The `PaymentIntent` returns to `requires_payment_method`, so you can confirm the same `PaymentIntent` again with the new one.
+When a `CardError` is raised with `e.code` equal to `card_declined`, the bank declined the payment. Tell the customer to try a different payment method. You can show them `e.user_message` for a friendly explanation, but never expose the raw error details.
 
-Always show the customer the `e.user_message` — never expose the raw error details.
+The `PaymentIntent` returns to `requires_payment_method` after the decline, so you can confirm the same `PaymentIntent` again once the customer provides a new payment method.
 
 ```python
 import stripe
 try:
-    intent = stripe.PaymentIntent.confirm(intent_id)
+    stripe.PaymentIntent.confirm(intent_id)
 except stripe.CardError as e:
     if e.code == "card_declined":
         decline_reason = e.error.decline_code
-        print("Decline reason:", decline_reason)
-        print("Tell the customer:", e.user_message)
-        # Ask the customer to try a different payment method,
-        # then confirm the same PaymentIntent again.
+        print(e.user_message)  # show this to the customer
+        # ask them to try a different payment method
+        # then confirm the same PaymentIntent again
 ```
 
-Use `e.error.decline_code` internally to understand why the bank declined, but only surface `e.user_message` to the customer.
+Use `e.error.decline_code` internally to decide next steps, but only surface `e.user_message` to the customer.
 
 Source: error-handling (status: current)
 https://docs.stripe.com/error-handling
@@ -685,38 +645,36 @@ Type continue for the next part.
 
 ## R12. If something costs $19.99 what number do I put in amount?
 
-For USD, the amount is in cents. So $19.99 becomes:
+For USD, the `amount` parameter is in cents. A $19.99 charge means:
 
 ```python
 amount=1999
 ```
 
-Pass this alongside `currency='usd'` when creating the PaymentIntent. Note that the minimum charge in USD is $0.50 (i.e., `amount=50`), so $19.99 is well above that threshold.
+So you pass `1999` (not `19.99`) along with `currency='usd'`. The amount is always an integer in the currency's smallest unit. For zero-decimal currencies like JPY, you'd use the whole amount instead.
+
+Also note the minimum charge in USD is $0.50 (i.e., `amount=50`).
 
 Source: payments/currencies (status: current)
 https://docs.stripe.com/currencies
 
+Type continue for the next part.
+
 ## R15. I want my backend to do the final confirm step of the payment. How?
 
-After collecting a `ConfirmationToken` in the browser via `stripe.createConfirmationToken`, send its ID to your server. On the server, create and confirm the `PaymentIntent` in a single call by passing `confirm=True` and the `confirmation_token`. Check the returned status: if it is `requires_action`, return the `client_secret` to the browser so it can call `stripe.handleNextAction` to complete authentication.
+After collecting payment details in the browser with `stripe.createConfirmationToken`, send the token's ID to your server. Your server then creates and confirms the PaymentIntent in a single call using `stripe.PaymentIntent.create` with `confirm=True` and the `confirmation_token` parameter.
+
+Check the returned intent's `status`. If it is `requires_action`, return the `client_secret` to the browser so it can finish authentication with `stripe.handleNextAction`.
 
 ```python
-import os
 import stripe
-
-stripe.api_key = os.environ["STRIPE_SECRET_KEY"]
-
 intent = stripe.PaymentIntent.create(
     amount=2400,
-    currency="usd",
+    currency='usd',
     confirm=True,
-    automatic_payment_methods={"enabled": True},
+    automatic_payment_methods={'enabled': True},
     confirmation_token=confirmation_token_id,
 )
-
-if intent.status == "requires_action":
-    # Return intent.client_secret to the browser
-    pass
 ```
 
 Source: payments/finalize-payments-on-the-server (status: current)
@@ -752,11 +710,12 @@ Type continue for the next part.
 
 ## R18. I'm launching next week. What is the bare minimum to start taking cards?
 
-The bare minimum has three parts:
+The bare minimum has four parts:
 
-1. **Install `stripe-python`** and read your secret key from an environment variable.
-2. **Create a PaymentIntent** on the server with `automatic_payment_methods` enabled, then return its `client_secret` to the browser.
-3. **In the browser**, mount the Payment Element with that `client_secret` and call `stripe.confirmPayment` to complete the payment.
+1. **Install stripe-python** and read your secret key from an environment variable.
+2. **Create a PaymentIntent** on the server with `automatic_payment_methods` enabled and return its `client_secret` to the browser.
+3. **Mount the Payment Element** in the browser using that `client_secret`, then call `stripe.confirmPayment` to collect card details and confirm.
+4. **Fulfill orders** by listening for the `payment_intent.succeeded` webhook event.
 
 Use test mode and test cards until the flow works end to end.
 
@@ -775,7 +734,7 @@ intent = stripe.PaymentIntent.create(
 # Return intent.client_secret to the browser
 ```
 
-The `client_secret` is then passed to the Payment Element in the browser, which calls `stripe.confirmPayment` to finalize the payment.
+The `client_secret` is passed to the Payment Element in the browser, which then calls `stripe.confirmPayment` to complete the payment.
 
 Source: payments/quickstart (status: current)
 https://docs.stripe.com/payments/quickstart
@@ -827,3 +786,189 @@ Source: payments/payment-element (status: current)
 https://docs.stripe.com/payments/payment-element
 
 Type continue for the next part.
+
+## H01. A customer is paying me for the first time today. How do I also keep their card for future orders?
+
+To accept a first payment and save the card, create a PaymentIntent with `setup_future_usage='off_session'`. This charges the customer immediately and stores the card for later off-session use.
+
+When the customer returns for a future order, create a new PaymentIntent with the saved `payment_method`, setting `off_session=True` and `confirm=True`.
+
+If the bank requires additional authentication on the off-session charge, Stripe raises a `CardError` with code `authentication_required`. In that case, bring the customer back on-session to complete the payment.
+
+```python
+import stripe
+# First payment — save the card
+intent = stripe.PaymentIntent.create(
+    amount=2400,
+    currency="usd",
+    payment_method=pm_id,
+    customer=customer_id,
+    setup_future_usage="off_session",
+    confirm=True,
+)
+
+# Future off-session payment using the saved card
+intent = stripe.PaymentIntent.create(
+    amount=2400,
+    currency="usd",
+    customer=customer_id,
+    payment_method=pm_id,
+    off_session=True,
+    confirm=True,
+)
+```
+
+Source: payments/save-and-reuse (status: current)
+https://docs.stripe.com/payments/save-and-reuse
+
+Type continue for the next part.
+
+## H02. A renewal I billed while the customer was away failed with authentication_required. How do I still get paid?
+
+When an off-session renewal fails with `authentication_required`, the bank requires the customer to authenticate. You cannot bypass this. The customer must return on-session to complete the payment.
+
+To handle this, create a PaymentIntent with `off_session=True` and `confirm=True` using the saved payment method. If the bank still requires authentication, Stripe raises a `CardError` with code `authentication_required`. At that point, bring the customer back on-session to finish the payment.
+
+```python
+import stripe
+try:
+    intent = stripe.PaymentIntent.create(
+        amount=2400, currency='usd',
+        customer=customer_id, payment_method=pm_id,
+        off_session=True, confirm=True,
+    )
+except stripe.CardError as e:
+    if e.code == 'authentication_required':
+        # Customer must return on-session to authenticate
+        pass
+```
+
+Source: payments/save-and-reuse (status: current)
+https://docs.stripe.com/payments/save-and-reuse
+
+Type continue for the next part.
+
+## H03. I put a $50 hold on a card but the final bill is only $35. How do I collect just the $35?
+
+Use `amount_to_capture` on the `capture` call to collect less than the authorized amount. After your PaymentIntent reaches `requires_capture` status, capture only the final amount:
+
+```python
+import stripe
+intent = stripe.PaymentIntent.capture(
+    intent_id,
+    amount_to_capture=3500,
+)
+```
+
+This captures $35.00 (3500 cents) from the $50.00 authorization. The remaining $15.00 hold is released back to the customer. Note that card holds typically last 7 days, so capture within that window.
+
+Source: payments/place-a-hold-on-a-payment-method (status: current)
+https://docs.stripe.com/payments/place-a-hold-on-a-payment-method
+
+Type continue for the next part.
+
+## H04. How long do I have to collect the money after I put a hold on a card?
+
+Card holds usually last **7 days**. After that window, the authorization may expire and you may no longer be able to capture the funds.
+
+To place a hold, create a `PaymentIntent` with `capture_method='manual'`. Once confirmed, its status becomes `requires_capture`. You then capture the payment when you're ready to collect the money. You can also capture less than the originally authorized amount by specifying `amount_to_capture`.
+
+```python
+import stripe
+intent = stripe.PaymentIntent.create(
+    amount=2400,
+    currency='usd',
+    payment_method=pm_id,
+    capture_method='manual',
+    confirm=True,
+)
+
+# Later, when ready to collect:
+stripe.PaymentIntent.capture(intent.id)
+```
+
+Source: payments/place-a-hold-on-a-payment-method (status: current)
+https://docs.stripe.com/payments/place-a-hold-on-a-payment-method
+
+Type continue for the next part.
+
+## H05. How do I charge a customer 500 Japanese yen?
+
+For zero-decimal currencies like JPY, the amount is the whole value—no multiplication needed. A charge of 500 Japanese yen uses `amount=500` with `currency='jpy'`.
+
+```python
+import stripe
+import os
+
+stripe.api_key = os.environ["STRIPE_SECRET_KEY"]
+
+payment_intent = stripe.PaymentIntent.create(
+    amount=500,
+    currency="jpy",
+)
+```
+
+Source: payments/currencies (status: current)
+https://docs.stripe.com/currencies
+
+Type continue for the next part.
+
+## H06. My server was down for an hour. Did I lose the Stripe events sent during that time?
+
+Yes, you did not lose those events. If your server did not return a 2xx response, Stripe retries the event for up to 3 days. So events sent during your downtime will be retried automatically once your server is back up and responding successfully.
+
+To ensure your endpoint works correctly when Stripe retries, verify each event's signature using the raw request body. If `construct_event` raises a `SignatureVerificationError` or `ValueError`, return a 400 and do not process the event.
+
+```python
+import os
+import stripe
+from flask import request
+
+try:
+    event = stripe.Webhook.construct_event(
+        request.get_data(),
+        request.headers['Stripe-Signature'],
+        os.environ['STRIPE_WEBHOOK_SECRET'],
+    )
+except (ValueError, stripe.SignatureVerificationError):
+    return '', 400
+```
+
+Return a 2xx response quickly after processing to confirm receipt and stop further retries.
+
+Source: webhooks (status: current)
+https://docs.stripe.com/webhooks
+
+## H07. A customer is asking when their refund will show up. What do I tell them?
+
+Refunds take 5–10 business days to reach the customer. This is the timeframe stated for when a refund will appear on the customer's statement.
+
+Source: refunds (status: current)
+https://docs.stripe.com/refunds
+
+## H08. How can I test what happens when a customer's card doesn't have enough money on it?
+
+To test an insufficient funds scenario, use the test card number **4000 0000 0000 9995** in test mode. This card will decline with an `insufficient_funds` error. Pair it with any future expiry date and any CVC value. Make sure you're using test keys so no real money moves.
+
+Source: testing (status: current)
+https://docs.stripe.com/testing
+
+Type continue for the next part.
+
+## H09. Which event tells my server that a payment didn't go through, so I can contact the customer?
+
+Listen for the **`payment_intent.payment_failed`** webhook event. When this event arrives on your server, it means a payment attempt was not successful. You can then contact the customer and ask them to try a different payment method.
+
+Make sure your webhook handler is **idempotent**, so that if the same event is delivered more than once, you don't take duplicate actions (like sending multiple notifications).
+
+The other payment-related events on this page are `payment_intent.succeeded` (for fulfilling orders) and `payment_intent.amount_capturable_updated` (for held payments ready to capture), but `payment_intent.payment_failed` is the one you need for failed payments.
+
+Source: payments/handling-payment-events (status: current)
+https://docs.stripe.com/payments/handling-payment-events
+
+Type continue for the next part.
+
+## H10. A customer wants me to delete their saved card. How do I remove it from their account?
+
+No current page in my library answers this, and I won't guess.
+Try another chatbot, such as Claude, and please send feedback asking the Stripe team to add up-to-date docs on this topic: https://support.stripe.com.

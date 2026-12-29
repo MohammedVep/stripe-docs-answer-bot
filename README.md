@@ -47,8 +47,9 @@ What happens to each question:
 
 1. **Is it about building with Stripe?** If not, the bot says it cannot help and points to general chatbots.
 2. **Which pages solve it?** The bot finds up to 7 `current` pages and reviews each one, including its code. Being current is not enough: if no page solves the problem, the bot does not guess. It suggests another chatbot, such as Claude, and asks the developer to send the Stripe team feedback about the missing docs. `older` pages are never used: `search()` always applies `status = current` inside the ChromaDB query.
+   If the developer wants to save a card and take no payment today, code puts the page about saving a card first and rejects a first reply whose code creates a payment.
 3. **Answer one slice.** Each slice is written from one page and cites it. Typing `continue` gives the next slice, from the next page that helps.
-4. **Check the draft.** Plain code rejects legacy Charges calls, API names that are not on the cited page, repeats and broken Python. The model then checks that the code does what was asked. After two failed drafts the page is skipped.
+4. **Check the draft.** Plain code rejects legacy Charges calls, API names and card numbers that are not on the cited page, Python imports it doesn't recognise, repeats and broken Python. The model then checks that the code does what was asked. After two failed drafts the page is skipped.
 
 Code is written in the language the developer asks for, and Python otherwise. `sdks.py` holds the official call style for Node.js, Go, Ruby, PHP, Java and C#. The bot remembers the language until the developer names another.
 
@@ -56,12 +57,12 @@ Code is written in the language the developer asks for, and Python otherwise. `s
 
 ### Launch question accuracy
 
-**Decision (2026-12-28): no-go for merchants yet.** The bot scores 20/20 on the launch questions and 8 of 10 on reworded ones, but one of those two misses can cost a shop's customer money. Asked to keep a card on file today and bill it next month, the bot says the card won't be charged yet, then gives code that charges it today instead of using a SetupIntent. A candle shop could copy that on day one.
+**Decision (2026-12-28): no-go for merchants until a reviewer signs off.** The reply that could cost a shop's customer money is fixed. Asked to keep a card on file today and bill it next month (R03), the bot used to give code that charges the card today. It now saves the card with a SetupIntent.
 
 It becomes a go when:
 
-1. Question R03 passes `python check_launch.py R03` five times in a row, and a full run still scores 20/20.
-2. A reviewer who didn't make the fix reads the replies and signs it off.
+1. Question R03 passes `python check_launch.py R03` five times in a row, and a full run still scores 20/20. **Met on 2026-12-28:** R03 passed 5 of 5, and the full run scored 20/20. Both were repeated after every later change to the bot, with the same result.
+2. A reviewer who didn't make the fix reads the replies and signs it off. **Not done yet.**
 
 This decision covers answer quality only. The bot also needs somewhere to run before merchants can use it.
 
@@ -73,24 +74,58 @@ On 2026-12-28 the bot was asked 20 launch questions with known right answers. An
 | used an `older` source | 0/20 | 0/20 |
 | traced in Langfuse | 20/20 | 20/20 |
 
-The fixes added missing steps to 10 current pages, checked against the live Stripe docs, and tightened the bot's instructions. The same 20 questions were used to find the gaps, so expect less on new ones: 8 of 10 reworded questions got the full answer. Scores can also move by a question between runs.
+The fixes added missing steps to 10 current pages, checked against the live Stripe docs, and tightened the bot's instructions. The same 20 questions were used to find the gaps, so expect less on new ones. The held-out score below is the better guide.
+
+**Four full runs before the R03 fix, 2026-12-28.** Same code, questions and model each time:
+
+| set | run 1 | run 2 | run 3 | run 4 | lowest | highest |
+|---|---|---|---|---|---|---|
+| launch | 20/20 | 20/20 | 20/20 | 20/20 | 20/20 | 20/20 |
+| reworded | 8/10 | 8/10 | 8/10 | 8/10 | 8/10 | 8/10 |
+| held-out | 6/10 | 6/10 | 6/10 | 6/10 | 6/10 | 6/10 |
+
+No answer was outdated and every one was traced. The same questions failed each time: R03, R18, H05, H08, H09 and H10. The bot runs at temperature 0, so steady scores are expected. They show the result repeats, not that the bot is right on other questions. The wording of 9 of the 40 replies still changed between runs.
+
+**After the fixes.** One full run after each change, with no outdated answers and every one traced:
+
+| change | launch | reworded | held-out | held-out misses |
+|---|---|---|---|---|
+| R03: save the card first when no payment is wanted today | 20/20 | 10/10 | 8/10 | H08, H10 |
+| Reject card numbers the cited page doesn't list | 20/20 | 10/10 | 8/10 | H08, H10 |
+| Answer in words on a retry if the page has no code, and reject unknown Python imports | 20/20 | 10/10 | 8/10 | H09, H10 |
+| Tell the bot not to discuss a rejected draft in its next one | 20/20 | 10/10 | 9/10 | H10 |
+
+On the final version, R03, H08 and H09 also passed 5 of 5 on their own. H09 did that in the version before too and still failed the full run, so a miss is still possible. H10 has not been worked on.
+
+H01, H08 and H09 were used to make or test these fixes, so 9/10 is not an independent score. The independent score is the 6/10 below.
+
+**Held-out questions: 6/10 before the fixes.** This is the independent test. The 10 questions and their `must_include` items were written from the docs pages before the bot was asked any of them, and weren't changed afterwards. The score is from run 1. The four misses in those runs:
+
+| # | asked about | what happened |
+|---|---|---|
+| H05 | charging 500 yen | Right code (`amount=500`, `jpy`), but it didn't explain that yen has no cents. The mildest miss. |
+| H08 | testing a card with too little money | Run 1 gave a test card number, `4000000000000999`, that isn't in the docs. Later runs gave no number. The `testing` page has the right one. |
+| H09 | the event for a failed payment | Runs 1 to 3 said the docs don't name it, and run 4 declined to answer. `payments/handling-payment-events` names it. |
+| H10 | removing a saved card | Declined to answer. Only `stripe/_payment_method.py` covers it, with a signature and no example. |
+
+Run 1's replies are in [`evidence/launch-check-run1.md`](evidence/launch-check-run1.md). Once these questions are used to fix the bot, they stop being held-out, so write new ones for the next independent score.
 
 #### How the launch check works
 
 ```sh
-python check_launch.py            # all 30 questions, about 6 minutes
+python check_launch.py            # all 40 questions, about 9 minutes
 python check_launch.py Q02 R03    # only these
 ```
 
 It needs Ollama, plus Langfuse with its keys in `.env`. Without Langfuse, no question counts as traced and the check fails.
 
-1. **Load.** It reads `launch_questions.csv`: the 20 launch questions (`Q01` to `Q20`) and 10 reworded ones (`R02` to `R20`). Each row has the known right answer, the pages we expect, and `must_include`, the key call and settings a reply needs. It stops if a question is missing.
+1. **Load.** It reads `launch_questions.csv`: the 20 launch questions (`Q01` to `Q20`), 10 reworded ones (`R02` to `R20`) and 10 held-out ones (`H01` to `H10`). Each row has the known right answer, the pages we expect, and `must_include`, the key call and settings a reply needs. It stops if a question is missing.
 2. **Ask.** Each question goes to the bot in a new chat. Only the first reply counts, not what follows `continue`. If the bot fails on a question, it still gets a row, marked not correct.
 3. **Score.** A reply is correct when it has every `must_include` item. Items are separated by `;`, and `|` means either one will do. The source line under a reply doesn't count towards the score.
 4. **Check the trace.** It reads each trace back from Langfuse. Traced means the trace arrived and has a source page and status. Outdated means the cited page, or any page the search returned, is tagged `older`. An outdated answer can't be correct.
-5. **Report.** It prints the totals and saves every reply in [`evidence/launch-check.md`](evidence/launch-check.md). It exits with 1 unless the launch questions are all correct and traced, with none outdated. The reworded score is printed but doesn't change that.
+5. **Report.** It prints the totals and saves every reply in [`evidence/launch-check.md`](evidence/launch-check.md). It exits with 1 unless the launch questions are all correct and traced, with none outdated. The reworded and held-out scores are printed but don't change that.
 
-**Where the numbers come from.** The "before" score was marked by hand, by reading each reply. The "after" score comes from the script. Its scoring agreed with all 100 replies marked by hand, but the `must_include` items were written after those replies had been read, so this isn't an independent test.
+**Where the numbers come from.** The "before" score was marked by hand, by reading each reply. The "after" score comes from the script. Its scoring agreed with all 100 replies marked by hand, but the `must_include` items were written after those replies had been read, so the launch and reworded scores aren't an independent test. The held-out score is.
 
 **What the script can't see.** It checks that the right items are there, not that everything else in the reply is right. Read the replies before signing off. For example, earlier replies to Q03 and Q04 passed with a small mistake in the extra detail.
 

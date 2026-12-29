@@ -1,6 +1,6 @@
 """Ask the launch questions, score every answer and check its Langfuse trace.
 
-python check_launch.py              ask all questions, about 5 minutes
+python check_launch.py              ask all questions, about 9 minutes
 python check_launch.py Q02 R03      ask only these
 
 Reads launch_questions.csv. Saves every reply in evidence/launch-check.md on a full run.
@@ -24,7 +24,7 @@ from library import ROOT
 
 QUESTIONS = ROOT / "launch_questions.csv"
 REPORT = ROOT / "evidence" / "launch-check.md"
-SIZES = {"launch": 20, "reworded": 10}
+SIZES = {"launch": 20, "reworded": 10, "held-out": 10}
 
 
 def load_questions():
